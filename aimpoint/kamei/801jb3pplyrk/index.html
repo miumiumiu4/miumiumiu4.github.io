@@ -297,6 +297,7 @@ input[type=range]{accent-color:#06c755}
 <header><div class="in"><div class="brand"><span>ありがとうグループ　あなた専用の資料</span></div><div class="goal" style="margin-top:8px"><i id="pg" style="width:0"></i></div><div class="pt" id="pt">質問に答えるたびに、資料が出ます</div></div></header>
 <main><div class="in" id="log" aria-live="polite"></div></main>
 <footer><div class="in">数字は、1社の例と、計算のための仮の数字をもとにした試算です。同じ結果をお約束するものではありません。利益は税金を払う前の目安です。<div id="brief" hidden></div></div></footer>
+<script>window.KAIWA_BOOK='https://script.google.com/macros/s/AKfycbwcakHipXwzqQT49_oCnH76X30L4Bjs6h-vug2osSIi7rthbYnDYwy-zfNRGT0sOm-t4Q/exec';window.KAIWA_LOG=window.KAIWA_BOOK;</script>
 <script>(function(){
 "use strict";
 /* ===== 会話型の加盟資料（2026-11-26 作り直し） =====
@@ -305,8 +306,9 @@ input[type=range]{accent-color:#06c755}
    記録は track()。LOG_API が空のあいだは、どこにも送らない。 */
 var QS=new URLSearchParams(location.search);
 var FAST=QS.get("fast")==="1";
-var LOG_API=window.KAIWA_LOG||"";   /* 記録の受け口（Apps Script）。公開の時に入れる。空なら送らない */
-var BOOK_API=window.KAIWA_BOOK||window.BOOK_API||"";  /* 予約の仕組み（三浦のカレンダーの空き）。公開の時に入れる。空なら見本の日にち */
+var PV=QS.get("preview")==="1";   /* 見本表示：予約・メール相談・記録を送らない */
+var LOG_API=PV?"":(window.KAIWA_LOG||"");   /* 記録の受け口（Apps Script）。公開の時に入れる。空なら送らない */
+var BOOK_API=PV?"":(window.KAIWA_BOOK||window.BOOK_API||"");  /* 予約の仕組み（三浦のカレンダーの空き）。公開の時に入れる。空なら見本の日にち */
 var GUA=true;     /* 全額返金保証の表示。外す時は false */
 var TOKEN=(QS.get("k")||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);
 
