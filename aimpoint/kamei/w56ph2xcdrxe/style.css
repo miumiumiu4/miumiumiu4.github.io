@@ -50,3 +50,8 @@ main{padding:96px 16px 40px;padding-top:calc(96px + env(safe-area-inset-top))}
 .yomu summary,.pastv summary{cursor:pointer;color:var(--gd);font-weight:700;font-size:17px;min-height:40px;display:flex;align-items:center}
 .yomu p{margin:6px 0;font-size:17px}.yomu p b{color:var(--gd);margin-right:6px}
 .pastv video{display:block;width:min(100%,240px);margin:6px 0 10px;border-radius:10px;background:#1f2328}
+/* メールで相談する（2026-11-30） */
+.bkc .fld select,.bkc .fld textarea{display:block;width:100%;min-height:44px;font:inherit;font-size:16px;font-weight:400;border:1.5px solid #c9d1da;border-radius:10px;padding:6px 10px;margin-top:2px;background:#fff;color:var(--tx)}
+.bkc .fld textarea{min-height:96px;resize:vertical;line-height:1.5}
+.bkc .hpf{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.bkc{position:relative}
