@@ -30,6 +30,7 @@ function doPost(e) {
     for (var i = 0; i < emails.length; i++) {
       if (String(emails[i][0]).toLowerCase() === email) {
         var row = i + 2;
+        keepOld_(sh, row, now); // 上書きの前に、いまの値を「上書き履歴」タブに残す
         sh.getRange(row, 1, 1, 2).setValues([[safe_(store), safe_(name)]]);
         sh.getRange(row, 5).setValue(now);
         return json_({ ok: true, updated: true });
@@ -40,6 +41,22 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// 上書きの前の行（店舗名・名前・メール・最初の登録日時・最後の更新日時）を「上書き履歴」タブに1行足す。
+// タブがなければ作る。元のタブの行は消さない。
+var HIST_NAME = '上書き履歴';
+var HIST_HEAD = ['上書きした日時', '元の行', '前の店舗名', '前の名前', 'メール', '最初の登録日時', '前の更新日時'];
+function keepOld_(sh, row, now) {
+  var ss = sh.getParent();
+  var h = ss.getSheetByName(HIST_NAME);
+  if (!h) {
+    h = ss.insertSheet(HIST_NAME);
+    h.getRange(1, 1, 1, HIST_HEAD.length).setValues([HIST_HEAD]).setFontWeight('bold');
+    h.setFrozenRows(1);
+  }
+  var old = sh.getRange(row, 1, 1, 5).getValues()[0];
+  h.appendRow([now, row].concat(old.map(function (v) { return typeof v === 'string' ? safe_(v) : v; })));
 }
 
 // 全角の空白をそろえ、前後の空白を取る
