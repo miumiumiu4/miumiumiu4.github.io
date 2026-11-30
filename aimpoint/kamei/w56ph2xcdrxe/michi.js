@@ -36,7 +36,7 @@ window.MICHI={
   f4:{r:"full",t:"あなたなら、人をいつ迎えますか？",
       o:[["お客様が少ない1〜4月","de4sukunai+jiki>f5"],["お客様が多い5〜12月","de4ooi+jiki>f5"],["決めていない","de4kimenai+jiki>f5"]]},
   f5:{r:"full",same:"q2",
-      o:[[0,"~d3amoney+d3b>f6"],[1,"~d3ahito+d3b>f6"],[2,"~d3ajibun+d3b>f6"],[3,"~d3akazoku+d3b>f6"]]},
+      o:[[0,"~d3amoney+d3b>f6"],[1,"~a_hito_full+d3b>f6"],[2,"~d3ajibun+d3b>f6"],[3,"~d3akazoku+d3b>f6"]]},
   f6:{r:"full",same:"q3",
       o:[[0,"book"],[2,"mail"]]}
  },
