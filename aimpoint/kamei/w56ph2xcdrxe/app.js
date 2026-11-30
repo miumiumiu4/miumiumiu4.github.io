@@ -225,9 +225,9 @@ function addPast(id){if(document.querySelector('.pastv[data-id="'+id+'"]'))retur
 /* ---- 上の帯のコースの切り替え［3分ダッシュ］［フルコース］。元のコースの場所は覚えておき、戻れば続きから ---- */
 function courseBtns(box){box.textContent="";["dash","full"].forEach(function(r){var b=E("button","cs",M[r].name);b.type="button";b.dataset.r=r;
   b.onclick=function(){switchTo(r)};box.appendChild(b)})}
-function beginCourse(R){S.route=R;var q1=R==="dash"?"q1":"f1";
-  if(seen("d1")){S.at=q1;S.last="d1";save();ov.hidden=true;resume(true)}
-  else{S.chain=["d1"];S.ci=0;S.then=q1;start("d1",true)}bar()}
+function beginCourse(R){S.route=R;var q1=R==="dash"?"q1":"f1",first=R==="dash"?"d1":"dash1_full";   /* フルコースの1本目は dash1_full */
+  if(seen("d1")||seen("dash1_full")){S.at=q1;S.last=seen(first)?first:(seen("d1")?"d1":"dash1_full");save();ov.hidden=true;resume(true)}
+  else{S.chain=[first];S.ci=0;S.then=q1;start(first,true)}bar()}
 function switchTo(R){var r=route();if(R===r&&S.at!=="q0"&&S.at!=="qf"&&ov.dataset.q!=="again")return;try{v.pause()}catch(e){}
   track("切り替えた","コース",M[R].name);S.pos=S.pos||{};
   if(S.at!=="q0"&&S.at!=="qf"&&S.at!=="stop"&&R!==r)S.pos[r]={at:S.at,chain:S.chain,ci:S.ci,then:S.then,t:(cur===S.at?v.currentTime:S.t)||0,last:S.last};
@@ -254,7 +254,7 @@ Promise.all(dirs.map(function(d){return getJSON(d+"list.json").then(function(l){
   S.seen.forEach(function(id){if(id!==S.at&&LEN[id])addPast(id)});
   var MID=!DONE&&S.seen.length&&S.at!=="q0"&&S.at!=="qf"&&S.at!=="stop"&&!(QS.get("start")==="full");
   var FROMFULL=FULLON&&QS.get("start")==="full"&&(S.at==="q0"||S.at==="qf"||S.at==="stop"||!S.seen.length);   /* ?start=full：続きが無ければフルコースの質問1から */
-  if(FROMFULL){S.at="qf";S.route="full";save();load_("d1");ask("qf")}   /* 押してから①を始める（音が出る） */
+  if(FROMFULL){S.at="qf";S.route="full";save();load_("dash1_full");ask("qf")}   /* 押してから①を始める（音が出る） */
   else if(S.at==="q0"||S.at==="qf"&&!FROMFULL||S.at==="stop"||!(LEN[S.at]||Q[S.at])){S.at="q0";load_("d1");ask("q0")}   /* d1 を先に読み込んでおく＝押してすぐ始まる */
   else if(MID){again()}                                                    /* 途中まで見た端末：続きから／最初から を1回だけ聞く */
   else{var last=S.last||S.seen[S.seen.length-1];if(last&&LEN[last]){load_(last);v.addEventListener("loadedmetadata",function f(){v.removeEventListener("loadedmetadata",f);v.currentTime=Math.max(0,v.duration-.1)});capShow(-1)}ask(S.at);if(TAG[last]&&aft(TAG[last],S.at))tagAt(last,1e9)}
