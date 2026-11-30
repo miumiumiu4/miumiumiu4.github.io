@@ -11,6 +11,7 @@ var FULL={"三浦":"三浦（代表）","大和":"大和（三浦の息子）"};
 var M=window.MICHI,Q=M.Q,TAG=M.TAG||{},ASK_BEFORE=Math.max(2,.3*(+QS.get("fast")||1));   /* ふつうは2秒前。確かめる時の早送りでも取りこぼさない */
 /* フルコースを開けるか（できるまでは、公開版の「もう少しくわしく見る」は MORE の住所へ） */
 var FULLON=!!window.KAIWA_FULL||QS.get("full")==="1";
+function isEntry(id){return id==="q0"||id==="qc"||id==="qf"}
 function qd(qid){var q=Q[qid];if(!q.same)return q;var b=Q[q.same];
   return{r:q.r,t:b.t,line:b.line,o:q.o.map(function(o){var x=b.o[o[0]];return[x[0],o[1],x[2]]})}}
 function lab(qid){var i=S.ans[qid];return typeof i==="number"&&Q[qid]?qd(qid).o[i][0]:""}
@@ -68,7 +69,7 @@ function capShow(i){if(i===shown)return;shown=i;var c=$("cap");
 function capAt(t){var i=-1;for(var n=0;n<curC.length;n++){if(curC[n].s<=t+.05)i=n;else break}capShow(i)}
 function yomu(id){var y=$("yomu"),b=$("yomut");b.textContent="";var L=(CAP[id]||{}).lines||[];
   L.forEach(function(l){var p=document.createElement("p"),n=document.createElement("b");n.textContent=l.speaker;p.appendChild(n);p.appendChild(document.createTextNode(l.caption));b.appendChild(p)});
-  y.open=false;y.hidden=!L.length||S.at==="q0"||S.at==="qf"}
+  y.open=false;y.hidden=!L.length||isEntry(S.at)}
 
 /* ---- 進み具合の棒と「あと約◯分」（道ごと。フルコースに入ったら、棒はフルコースの分で0から） ---- */
 function len(id){if(LEN[id]!=null)return cutOf(id)||LEN[id];var m=id.match(/^(.*)\{\w+\}(.*)$/);if(!m)return 0;
@@ -91,7 +92,7 @@ function bar(){var r=route(),rem,t=0;
   $("left").textContent=rem>=15?"あと約"+Math.max(1,Math.round(rem/60))+"分":""}
 
 /* ---- 質問のテロップ（画面の動画の上。画面は動かない） ---- */
-function ask(qid){var q=qd(qid);ov.textContent="";var entry=qid===M.dash.start||qid==="qf";ov.className="ov"+(entry?" full":"");ov.dataset.q=qid;
+function ask(qid){var q=qd(qid);ov.textContent="";var entry=isEntry(qid);ov.className="ov"+(entry?" full":"");ov.dataset.q=qid;
   /* お店のキャラクター（しゃべらない）：入口は hello、最後の面談の質問は guts、ほかの質問は think */
   var hd=document.createElement("div");hd.className="qh";var ci=document.createElement("img");ci.className="chq";ci.alt="";
   ci.src="chara/"+(entry?"hello":qid===M[q.r].end?"guts":"think")+".svg";
@@ -108,10 +109,11 @@ function choose(qid,i){var o=qd(qid).o[i],go=o[1];finish(qid);track("押した",
   if(go==="more"){if(FULLON)go=M.full.start;else if(MORE){save();location.href=MORE;return}else go="soon"}
   if(go==="book"){if(BOOK){save();bar();booking();return}go="soon"}
   if(go==="mail"){if(LOG){save();bar();mailForm();return}go="soon"}
+  if(go==="yt"&&M.YT){save();bar();ytOpen();return}
   if(go==="soon"){var s=ov.querySelector(".soon");if(!s){s=document.createElement("p");s.className="soon";ov.appendChild(s)}s.textContent="「"+o[0]+"」は準備中です";save();bar();return}
   if(go==="stop"){ov.textContent="";var p=document.createElement("p");p.className="qt";p.textContent="いつでもこのページから見られます";ov.appendChild(p);S.at="stop";save();bar();return}
   var r=parse(go),clips=r.clips.filter(function(c){return!(c.skip&&seen(c.id))}).map(function(c){return c.id});
-  if(Q[r.then].r!==S.route&&qid!=="q0"&&qid!=="qf"){S.pos=S.pos||{};S.pos[S.route]={at:qid,chain:[],ci:0,then:"",t:0,last:S.last}}
+  if(Q[r.then].r!==S.route&&!isEntry(qid)){S.pos=S.pos||{};S.pos[S.route]={at:qid,chain:[],ci:0,then:"",t:0,last:S.last}}
   S.route=Q[r.then].r;
   if(!clips.length){S.at=r.then;save();ask(r.then);bar();return}
   S.chain=clips;S.ci=0;S.then=r.then;start(clips[0],true)}
@@ -146,12 +148,12 @@ v.addEventListener("loadedmetadata",function(){v.playbackRate=RATE;if(LEN[S.at]&
 play.onclick=function(){play.hidden=true;tryPlay()};
 /* ---- 動画の下の操作：−10秒／一時停止・再生／＋10秒／速さ（1倍→1.25倍→1.5倍） ---- */
 var RATES=[1,1.25,1.5];if(!FASTQ&&RATES.indexOf(S.rate)>=0)RATE=S.rate;
-function ctlShow(){var on=!!LEN[S.at]&&cur===S.at;$("ctl").classList.toggle("off",!on);$("cp").textContent=v.paused?"▶ 再生":"⏸ 止める";$("cp").setAttribute("aria-label",v.paused?"再生":"止める");
+function ctlShow(){if(YTON)return ytShow();var on=!!LEN[S.at]&&cur===S.at;$("ctl").classList.toggle("off",!on);$("cp").textContent=v.paused?"▶ 再生":"⏸ 止める";$("cp").setAttribute("aria-label",v.paused?"再生":"止める");
   $("cr").textContent="速さ "+(FASTQ?1:RATE).toFixed(RATE===1.25?2:1)+"倍"}
-$("cp").onclick=function(){if(!LEN[S.at])return;if(v.paused){play.hidden=true;tryPlay();track("押した","操作","再生")}else{v.pause();track("押した","操作","止めた")}};
-$("cb").onclick=function(){if(!LEN[S.at])return;v.currentTime=Math.max(0,v.currentTime-10);track("押した","操作","10秒もどった")};
-$("cf").onclick=function(){if(!LEN[S.at])return;v.currentTime=Math.min((cutOf(S.at)||v.duration||LEN[S.at])-.05,v.currentTime+10);track("押した","操作","10秒すすんだ")};
-$("cr").onclick=function(){var i=(RATES.indexOf(RATE)+1)%RATES.length;RATE=FASTQ||RATES[i];if(!FASTQ){S.rate=RATES[i];save()}v.playbackRate=RATE;ctlShow();track("押した","操作","速さ"+RATES[i]+"倍")};
+$("cp").onclick=function(){if(YTON)return ytCtl("cp");if(!LEN[S.at])return;if(v.paused){play.hidden=true;tryPlay();track("押した","操作","再生")}else{v.pause();track("押した","操作","止めた")}};
+$("cb").onclick=function(){if(YTON)return ytCtl("cb");if(!LEN[S.at])return;v.currentTime=Math.max(0,v.currentTime-10);track("押した","操作","10秒もどった")};
+$("cf").onclick=function(){if(YTON)return ytCtl("cf");if(!LEN[S.at])return;v.currentTime=Math.min((cutOf(S.at)||v.duration||LEN[S.at])-.05,v.currentTime+10);track("押した","操作","10秒すすんだ")};
+$("cr").onclick=function(){var i=(RATES.indexOf(RATE)+1)%RATES.length;RATE=FASTQ||RATES[i];if(!FASTQ){S.rate=RATES[i];save()}v.playbackRate=RATE;if(YTON&&YTP&&YTP.setPlaybackRate)YTP.setPlaybackRate(RATE);ctlShow();track("押した","操作","速さ"+RATES[i]+"倍")};
 ["play","pause","loadedmetadata","emptied"].forEach(function(n){v.addEventListener(n,ctlShow)});
 v.addEventListener("click",function(){$("cp").onclick()});   /* 動画そのものを押しても止まる／再生 */
 
@@ -166,7 +168,7 @@ function loadSlots(){if(!slotsP)slotsP=REAL?fetch(BOOK+"?slots=1&type=mendan").t
 var TACHIBA=["すでに職人として働いている","すでに自分のお店をやっている","エアコンクリーニングは、これから（未経験）"];
 function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function chips(box,list,fn){var w=E("div","chips");list.forEach(function(x){var b=E("button","",x[0]);b.type="button";b.onclick=function(){[].forEach.call(w.children,function(y){y.setAttribute("aria-pressed",String(y===b))});fn(x[1],b)};w.appendChild(b)});box.appendChild(w);return w}
-function booking(){ov.textContent="";ov.className="ov bk";var c=E("div","bkc");ov.appendChild(c);
+function booking(){ov.hidden=false;ov.textContent="";ov.className="ov bk";var c=E("div","bkc");ov.appendChild(c);
   c.appendChild(E("p","bh","お話しする日を選ぶ"));c.appendChild(E("p","bs","加盟の個別面談（オンライン・約60分）の、空いている日にちです"));
   var body=E("div");c.appendChild(body);body.appendChild(E("p","msg","空いている日にちを、調べています…"));
   var back=E("button","sub","質問に戻る");back.type="button";back.onclick=function(){ask(S.at)};ov.appendChild(back);ov.scrollTop=0;
@@ -198,8 +200,40 @@ function booking(){ov.textContent="";ov.className="ov bk";var c=E("div","bkc");o
           .catch(function(){ok.disabled=false;m.textContent="通信がうまくいきませんでした。もう一度お試しください。"})}}
   }).catch(function(){body.textContent="";body.appendChild(E("p","msg","空いている日にちを読み込めませんでした。少し時間をおいて、もう一度開いてください。"))})}
 
+
+/* ---- もっと詳しい動画（YouTube をページの中で流す。YouTube へは飛べない：題・ロゴ・関連動画は押せない覆い、操作は下の自前のボタン） ---- */
+var YTON=false,YTP=null,YTT=0,YTQ={},ytBox=null;
+function ytShow(){$("ctl").classList.remove("off");var pl=YTP&&YTP.getPlayerState&&YTP.getPlayerState()===1;$("cp").textContent=pl?"⏸ 止める":"▶ 再生";$("cr").textContent="速さ "+RATE.toFixed(RATE===1.25?2:1)+"倍"}
+function ytCtl(k){if(!YTP||!YTP.getCurrentTime)return;var t=YTP.getCurrentTime();
+  if(k==="cp"){if(YTP.getPlayerState()===1){YTP.pauseVideo();track("押した","詳しい動画","止めた")}else{YTP.playVideo();track("押した","詳しい動画","再生")}}
+  if(k==="cb"){YTP.seekTo(Math.max(0,t-10),true);track("押した","詳しい動画","10秒もどった")}
+  if(k==="cf"){YTP.seekTo(Math.min(YTP.getDuration()-3,t+10),true);track("押した","詳しい動画","10秒すすんだ")}
+  setTimeout(ytShow,300)}
+function ytOpen(){try{v.pause()}catch(e){}YTON=true;ov.hidden=true;$("tag").hidden=true;$("yomu").hidden=true;capShow(-1);document.body.classList.add("ytmode");track("押した","詳しい動画","開いた");
+  ytBox=E("div","ytbox");var fr=E("div","ytfr");fr.id="ytp";ytBox.appendChild(fr);
+  var cover=E("div","ytcover");ytBox.appendChild(cover);
+  var big=E("button","ytplay","▶ 動画を再生する");big.type="button";ytBox.appendChild(big);stage.appendChild(ytBox);
+  var bar=E("div","ytbar");var bk=E("button","main","個別面談の日にちを選ぶ"),ml=E("button","sub","メールで相談する"),bb=E("button","sub","資料にもどる");bk.type=ml.type=bb.type="button";
+  bk.onclick=function(){track("押した","詳しい動画","個別面談の日にちを選ぶ");ytClose();if(BOOK)booking();else ask(S.at)};
+  ml.onclick=function(){track("押した","詳しい動画","メールで相談する");ytClose();if(LOG)mailForm();else ask(S.at)};
+  bb.onclick=function(){track("押した","詳しい動画","資料にもどる");ytClose();ask(S.at)};
+  bar.appendChild(bk);var sm=E("div","ytsm");sm.appendChild(ml);sm.appendChild(bb);bar.appendChild(sm);document.body.appendChild(bar);
+  big.onclick=function(){big.hidden=true;if(YTP&&YTP.playVideo)YTP.playVideo();
+    setTimeout(function(){if(YTP&&YTP.getPlayerState&&YTP.getPlayerState()!==1){cover.classList.add("tap")}},1500)};   /* 端末によっては動画の中を1回押さないと始まらない：真ん中だけ押せるようにする（題とロゴは押せないまま） */
+  function mk(){YTP=new YT.Player("ytp",{host:"https://www.youtube-nocookie.com",videoId:M.YT.id,width:"100%",height:"100%",
+    playerVars:{controls:0,rel:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,iv_load_policy:3,cc_load_policy:0},
+    events:{onReady:function(){try{YTP.setVolume(60);YTP.setPlaybackRate(RATE)}catch(e){}ytShow()},
+      onStateChange:function(e){if(e.data===1){big.hidden=true;cover.classList.remove("tap")}ytShow()}}});
+    clearInterval(YTT);YTT=setInterval(function(){if(!YTP||!YTP.getDuration)return;var d=YTP.getDuration(),t=YTP.getCurrentTime();if(!d)return;
+      [25,50,75].forEach(function(k){if(t/d*100>=k&&!YTQ[k]){YTQ[k]=1;track("見た","詳しい動画",k+"%")}});
+      if(t>=d-2.5&&YTP.getPlayerState()===1){YTP.pauseVideo();if(!YTQ[100]){YTQ[100]=1;track("見た","詳しい動画","100%")}ytEnd()}},1000)}   /* 終わる直前に止めて、関連動画を出さない */
+  if(window.YT&&YT.Player)mk();else{window.onYouTubeIframeAPIReady=mk;var sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";document.head.appendChild(sc)}
+  ytShow();window.scrollTo(0,0)}
+function ytEnd(){var e=E("div","ytend");e.appendChild(E("p","qt","動画は、ここまでです"));var b=E("button","","個別面談の日にちを選ぶ");b.type="button";b.onclick=function(){ytClose();if(BOOK)booking();else ask(S.at)};e.appendChild(b);ytBox.appendChild(e)}
+function ytClose(){YTON=false;clearInterval(YTT);try{YTP&&YTP.destroy&&YTP.destroy()}catch(e){}YTP=null;if(ytBox)ytBox.remove();ytBox=null;var b=document.querySelector(".ytbar");if(b)b.remove();document.body.classList.remove("ytmode");ctlShow()}
+
 /* ---- メールで相談する（日にち選びと同じ場所に出す）。送り先は予約の仕組み。お知らせと受付メールは向こうで ---- */
-function mailForm(){ov.textContent="";ov.className="ov bk";var c=E("div","bkc");ov.appendChild(c);
+function mailForm(){ov.hidden=false;ov.textContent="";ov.className="ov bk";var c=E("div","bkc");ov.appendChild(c);
   c.appendChild(E("p","bh","メールで相談する"));c.appendChild(E("p","bs","三浦から、メールでお返事します"));
   function fld(l,t,ac){var d=E("label","fld",l),i=E(t==="area"?"textarea":"input");if(t!=="area")i.type=t;else i.rows=4;if(ac)i.autocomplete=ac;d.appendChild(i);c.appendChild(d);return i}
   var nm=fld("お名前","text","name"),em=fld("メールアドレス","email","email"),tx=fld("ご相談の内容","area");
@@ -228,9 +262,9 @@ function courseBtns(box){box.textContent="";["dash","full"].forEach(function(r){
 function beginCourse(R){S.route=R;var q1=R==="dash"?"q1":"f1",first=R==="dash"?"d1":"dash1_full";   /* フルコースの1本目は dash1_full */
   if(seen("d1")||seen("dash1_full")){S.at=q1;S.last=seen(first)?first:(seen("d1")?"d1":"dash1_full");save();ov.hidden=true;resume(true)}
   else{S.chain=[first];S.ci=0;S.then=q1;start(first,true)}bar()}
-function switchTo(R){var r=route();if(R===r&&S.at!=="q0"&&S.at!=="qf"&&ov.dataset.q!=="again")return;try{v.pause()}catch(e){}
+function switchTo(R){var r=route();if(R===r&&!isEntry(S.at)&&ov.dataset.q!=="again")return;try{v.pause()}catch(e){}
   track("切り替えた","コース",M[R].name);S.pos=S.pos||{};
-  if(S.at!=="q0"&&S.at!=="qf"&&S.at!=="stop"&&R!==r)S.pos[r]={at:S.at,chain:S.chain,ci:S.ci,then:S.then,t:(cur===S.at?v.currentTime:S.t)||0,last:S.last};
+  if(!isEntry(S.at)&&S.at!=="stop"&&R!==r)S.pos[r]={at:S.at,chain:S.chain,ci:S.ci,then:S.then,t:(cur===S.at?v.currentTime:S.t)||0,last:S.last};
   var p=S.pos[R];if(p&&R!==r){delete S.pos[R];S.route=R;S.at=p.at;S.chain=p.chain;S.ci=p.ci;S.then=p.then;S.t=p.t;S.last=p.last;save();ov.hidden=true;resume(true);bar();return}
   beginCourse(R)}
 
@@ -252,10 +286,10 @@ Promise.all(dirs.map(function(d){return getJSON(d+"list.json").then(function(l){
   var DONE=S.at===M.dash.end||S.at===M.full.end||!!S.booked;
   if(DONE){fresh();track("開いた","q0","見終わったあと、もう一度")}
   S.seen.forEach(function(id){if(id!==S.at&&LEN[id])addPast(id)});
-  var MID=!DONE&&S.seen.length&&S.at!=="q0"&&S.at!=="qf"&&S.at!=="stop"&&!(QS.get("start")==="full");
-  var FROMFULL=FULLON&&QS.get("start")==="full"&&(S.at==="q0"||S.at==="qf"||S.at==="stop"||!S.seen.length);   /* ?start=full：続きが無ければフルコースの質問1から */
+  var MID=!DONE&&S.seen.length&&!isEntry(S.at)&&S.at!=="stop"&&!(QS.get("start")==="full");
+  var FROMFULL=FULLON&&QS.get("start")==="full"&&(isEntry(S.at)||S.at==="stop"||!S.seen.length);   /* ?start=full：続きが無ければフルコースの質問1から */
   if(FROMFULL){S.at="qf";S.route="full";save();load_("dash1_full");ask("qf")}   /* 押してから①を始める（音が出る） */
-  else if(S.at==="q0"||S.at==="qf"&&!FROMFULL||S.at==="stop"||!(LEN[S.at]||Q[S.at])){S.at="q0";load_("d1");ask("q0")}   /* d1 を先に読み込んでおく＝押してすぐ始まる */
+  else if(isEntry(S.at)||S.at==="stop"||!(LEN[S.at]||Q[S.at])){S.at="q0";load_("d1");ask("q0")}   /* d1 を先に読み込んでおく＝押してすぐ始まる */
   else if(MID){again()}                                                    /* 途中まで見た端末：続きから／最初から を1回だけ聞く */
   else{var last=S.last||S.seen[S.seen.length-1];if(last&&LEN[last]){load_(last);v.addEventListener("loadedmetadata",function f(){v.removeEventListener("loadedmetadata",f);v.currentTime=Math.max(0,v.duration-.1)});capShow(-1)}ask(S.at);if(TAG[last]&&aft(TAG[last],S.at))tagAt(last,1e9)}
   if(!DONE)track("開いた",S.at,FROMFULL?"フルコースから":MID?"途中から":"はじめて");
