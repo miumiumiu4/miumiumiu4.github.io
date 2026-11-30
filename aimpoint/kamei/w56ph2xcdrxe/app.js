@@ -18,7 +18,8 @@ function lab(qid){var i=S.ans[qid];return typeof i==="number"&&Q[qid]?qd(qid).o[
 function parse(go){if(Q[go])return{clips:[],then:go};var m=go.split(">");if(m.length<2)return{sp:go};
   return{then:m[1],clips:m[0].split("+").map(function(c){var skip=c.charAt(0)==="~";c=c.replace(/^~/,"");
     return{skip:skip,id:c.replace(/\{(\w+)\}/g,function(_,k){return S.code[k]==null?"{"+k+"}":S.code[k]})}})}}
-function tagAt(id,t){var g=TAG[id],el=document.getElementById("tag");if(!g){if(!(S.last&&TAG[S.last]&&TAG[S.last].after===S.at))el.hidden=true;return}
+function aft(g,at){return [].concat(g.after).indexOf(at)>=0}
+function tagAt(id,t){var g=TAG[id],el=document.getElementById("tag");if(!g){if(!(S.last&&TAG[S.last]&&aft(TAG[S.last],S.at)))el.hidden=true;return}
   var L=(CAP[id]||{}).lines||[],s=Infinity;for(var i=0;i<L.length;i++)if(L[i].caption.indexOf(g.from)>=0){s=L[i].start;break}
   el.textContent=g.text;el.hidden=t<s-.05}   /* 質問のテロップは、動画が終わる2秒前から */
 
@@ -65,7 +66,7 @@ function capShow(i){if(i===shown)return;shown=i;var c=$("cap");
 function capAt(t){var i=-1;for(var n=0;n<curC.length;n++){if(curC[n].s<=t+.05)i=n;else break}capShow(i)}
 function yomu(id){var y=$("yomu"),b=$("yomut");b.textContent="";var L=(CAP[id]||{}).lines||[];
   L.forEach(function(l){var p=document.createElement("p"),n=document.createElement("b");n.textContent=l.speaker;p.appendChild(n);p.appendChild(document.createTextNode(l.caption));b.appendChild(p)});
-  y.open=false;y.hidden=!L.length||S.at==="q0"}
+  y.open=false;y.hidden=!L.length||S.at==="q0"||S.at==="qf"}
 
 /* ---- 進み具合の棒と「あと約◯分」（道ごと。フルコースに入ったら、棒はフルコースの分で0から） ---- */
 function len(id){if(LEN[id]!=null)return LEN[id];var m=id.match(/^(.*)\{\w+\}(.*)$/);if(!m)return 0;
@@ -88,10 +89,10 @@ function bar(){var r=route(),rem,t=0;
   $("left").textContent=rem>=15?"あと約"+Math.max(1,Math.round(rem/60))+"分":""}
 
 /* ---- 質問のテロップ（画面の動画の上。画面は動かない） ---- */
-function ask(qid){var q=qd(qid);ov.textContent="";ov.className="ov"+(qid===M.dash.start?" full":"");ov.dataset.q=qid;
+function ask(qid){var q=qd(qid);ov.textContent="";var entry=qid===M.dash.start||qid==="qf";ov.className="ov"+(entry?" full":"");ov.dataset.q=qid;
   /* お店のキャラクター（しゃべらない）：入口は hello、最後の面談の質問は guts、ほかの質問は think */
   var hd=document.createElement("div");hd.className="qh";var ci=document.createElement("img");ci.className="chq";ci.alt="";
-  ci.src="chara/"+(qid===M.dash.start?"hello":qid===M[q.r].end?"guts":"think")+".svg";
+  ci.src="chara/"+(entry?"hello":qid===M[q.r].end?"guts":"think")+".svg";
   var h=document.createElement("p");h.className="qt";h.textContent=q.t;hd.appendChild(h);hd.appendChild(ci);ov.appendChild(hd);
   if(q.line){var l=document.createElement("p");l.className="line";l.textContent=q.line;ov.appendChild(l)}
   q.o.forEach(function(o,i){var b=document.createElement("button");b.type="button";b.textContent=o[0];if(o[2]==="sub")b.className="sub";
@@ -208,11 +209,13 @@ Promise.all(dirs.map(function(d){return getJSON(d+"list.json").then(function(l){
   return Promise.all(Object.keys(LEN).map(function(id){return getJSON(DIRMAP[id]+id+".json").then(function(j){CAP[id]=j}).catch(function(){})}))
 }).then(function(){
   S.seen.forEach(function(id){if(id!==S.at&&LEN[id])addPast(id)});
-  if(S.at==="q0"||S.at==="stop"||!(LEN[S.at]||Q[S.at])){S.at="q0";load_("d1");ask("q0")}   /* d1 を先に読み込んでおく＝押してすぐ始まる */
+  var FROMFULL=FULLON&&QS.get("start")==="full"&&(S.at==="q0"||S.at==="qf"||S.at==="stop"||!S.seen.length);   /* ?start=full：続きが無ければフルコースの質問1から */
+  if(FROMFULL){S.at="qf";S.route="full";save();load_("d1");ask("qf")}   /* 押してから①を始める（音が出る） */
+  else if(S.at==="q0"||S.at==="qf"&&!FROMFULL||S.at==="stop"||!(LEN[S.at]||Q[S.at])){S.at="q0";load_("d1");ask("q0")}   /* d1 を先に読み込んでおく＝押してすぐ始まる */
   else if(LEN[S.at]){load_(S.at);play.hidden=false}                       /* 続きから（画面では何も言わない） */
-  else{var last=S.last||S.seen[S.seen.length-1];if(last&&LEN[last]){load_(last);v.addEventListener("loadedmetadata",function f(){v.removeEventListener("loadedmetadata",f);v.currentTime=Math.max(0,v.duration-.1)});capShow(-1)}ask(S.at);if(TAG[last]&&TAG[last].after===S.at)tagAt(last,1e9)}
+  else{var last=S.last||S.seen[S.seen.length-1];if(last&&LEN[last]){load_(last);v.addEventListener("loadedmetadata",function f(){v.removeEventListener("loadedmetadata",f);v.currentTime=Math.max(0,v.duration-.1)});capShow(-1)}ask(S.at);if(TAG[last]&&aft(TAG[last],S.at))tagAt(last,1e9)}
+  track("開いた",S.at,FROMFULL?"フルコースから":S.seen.length>1||LEN[S.at]?"続きから":"はじめて");
   bar()});
-track("開いた",S.at,S.seen.length?"続きから":"はじめて");
 window.addEventListener("resize",bar);
 window.__v3={S:function(){return S},v:v};window.__load=function(id){cur=null;var same=v.getAttribute("src")===src(id);load_(id);return same?Promise.resolve():new Promise(function(r){v.addEventListener("loadedmetadata",function(){r()},{once:true})})};   /* 確かめる用 */
 })();
