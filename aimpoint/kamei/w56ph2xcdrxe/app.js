@@ -28,14 +28,16 @@ var VOL=.3,NEEDG=(function(){if(QS.get("gain")==="0")return false;if(QS.get("gai
 var VQ=window.KAIWA_V?"?v="+window.KAIWA_V:"";   /* 公開の時だけ、住所の印（古い動画が覚えられているのを避ける） */
 function src(id){return (DIRMAP[id]||"media/")+(NEEDG?"q/":"")+id+".mp4"+VQ}
 function quiet(){if(!NEEDG){try{v.volume=VOL}catch(e){}}}
-var RATE=+QS.get("fast")||1;
+var FASTQ=+QS.get("fast")||0,RATE=FASTQ||1;   /* 見る人が選べる速さ：1倍・1.25倍・1.5倍（?fast は確かめる時だけ） */
 /* 出し分け（build_variants.py が入れる）：BOOK＝予約の仕組みの住所／"sample"＝例の日にち（送らない）／空＝準備中。MORE＝「もう少しくわしく見る」の行き先／空＝準備中 */
 var BOOK=window.KAIWA_BOOK||"",MORE=window.KAIWA_MORE||"";
 /* ---- 押したボタンの記録（画面では何も言わない）。送り先は予約の仕組みと同じ。端末ごとのでたらめな番号でつなぐ ---- */
 var LOG=window.KAIWA_LOG||(BOOK&&BOOK!=="sample"?BOOK:""),SID=(function(){var k="kaiwa_sid",x="";try{x=localStorage.getItem(k)||""}catch(e){}
   if(!/^[a-z0-9]{16}$/.test(x)){var a=new Uint8Array(16),c="abcdefghijkmnpqrstuvwxyz23456789";try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<16;i++)a[i]=Math.random()*256}x="";for(var j=0;j<16;j++)x+=c.charAt(a[j]%c.length);try{localStorage.setItem(k,x)}catch(e){}}return x})();
 var FROM=(QS.get("utm_source")||QS.get("from")||"")+(document.referrer?"｜"+document.referrer.slice(0,120):""),lastT=Date.now();
-function track(type,key,val){if(!LOG)return;var now=Date.now(),b=JSON.stringify({sid:SID,page:(window.MICHI&&S?M[route()].name:""),src:FROM,k:(QS.get("k")||"").slice(0,40),ua:navigator.userAgent.slice(0,120),
+/* テストの端末：?test=1 で開いたら、その端末の記録には「テスト」の印（あとで印のある行だけ消す） */
+var TEST=(function(){try{if(QS.get("test")==="1")localStorage.setItem("kaiwa_test","1");return localStorage.getItem("kaiwa_test")==="1"}catch(e){return QS.get("test")==="1"}})();
+function track(type,key,val){if(!LOG)return;var now=Date.now(),b=JSON.stringify({test:TEST,sid:SID,page:(window.MICHI&&S?M[route()].name:""),src:FROM,k:(QS.get("k")||"").slice(0,40),ua:navigator.userAgent.slice(0,120),
   ev:{t:new Date(now).toISOString(),type:type,key:key,val:val==null?"":String(val),sec:Math.round((now-lastT)/1000)}});lastT=now;
   try{if(!(navigator.sendBeacon&&navigator.sendBeacon(LOG,new Blob([b],{type:"text/plain"}))))fetch(LOG,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:b})}catch(e){}}   /* 確かめる時だけ ?fast=16 */
 
@@ -69,7 +71,7 @@ function yomu(id){var y=$("yomu"),b=$("yomut");b.textContent="";var L=(CAP[id]||
   y.open=false;y.hidden=!L.length||S.at==="q0"||S.at==="qf"}
 
 /* ---- 進み具合の棒と「あと約◯分」（道ごと。フルコースに入ったら、棒はフルコースの分で0から） ---- */
-function len(id){if(LEN[id]!=null)return LEN[id];var m=id.match(/^(.*)\{\w+\}(.*)$/);if(!m)return 0;
+function len(id){if(LEN[id]!=null)return cutOf(id)||LEN[id];var m=id.match(/^(.*)\{\w+\}(.*)$/);if(!m)return 0;
   var a=Object.keys(LEN).filter(function(k){return k.indexOf(m[1])===0&&k.length>m[1].length+m[2].length&&k.slice(k.length-m[2].length)===m[2]});
   return a.length?a.reduce(function(x,k){return x+LEN[k]},0)/a.length:0}
 function seen(id){return S.seen.indexOf(id)>=0}
@@ -128,14 +130,30 @@ function start(id,doPlay){ov.hidden=true;document.getElementById("tag").hidden=t
   if(prev&&LEN[prev]&&prev!==id)addPast(prev);
   load_(id);if(doPlay)tryPlay();bar()}
 function lastInChain(){return S.ci>=S.chain.length-1}
-v.addEventListener("timeupdate",function(){if(!LEN[S.at]||cur!==S.at)return;var t=v.currentTime;capAt(t);tagAt(S.at,t);
+/* 道ごとに、動画を途中で切る所（michi.js の CUT）。フルコースの①は、3分ダッシュ向けの最後の問いかけの手前で止める */
+var cutWatch=0;function cutOf(id){var c=M.CUT&&M.CUT[S.route];return c&&c[id]||0}
+v.addEventListener("timeupdate",function(){if(!LEN[S.at]||cur!==S.at)return;var t=v.currentTime,ct=cutOf(S.at);
+  if(ct&&t>=ct-.05){v.pause();endClip();return}
+  if(ct&&ct-t<1.5&&!cutWatch){cutWatch=1;(function w(){if(cur!==S.at||v.paused&&v.currentTime<ct-.05){cutWatch=0;return}if(v.currentTime>=ct-.05){cutWatch=0;v.pause();endClip();return}requestAnimationFrame(w)})()}   /* timeupdate は粗いので、切る所の近くは毎コマ見る */
+  capAt(t);tagAt(S.at,t);
   if(Math.floor(t)!==Math.floor(S.t||0)){S.t=t;save();bar()}S.t=t;
-  var nx=lastInChain()?S.then:null,d=v.duration||LEN[S.at];if(nx&&d-t<=ASK_BEFORE&&ov.hidden)ask(nx);else if(nx&&!ov.hidden&&ov.dataset.q===nx&&d-t>ASK_BEFORE+.5)ov.hidden=true});
-v.addEventListener("ended",function(){if(!LEN[S.at]||cur!==S.at)return;
+  var nx=lastInChain()?S.then:null,d=v.duration||LEN[S.at];if(nx&&!ct&&d-t<=ASK_BEFORE&&ov.hidden)ask(nx)});
+function endClip(){if(!LEN[S.at]||cur!==S.at)return;
   if(!lastInChain()){S.ci++;start(S.chain[S.ci],true);return}          /* 出だし＋本編、②A→②B、③A→③B は質問なしで続けて */
-  var nx=S.then;if(ov.hidden||ov.dataset.q!==nx)ask(nx);finish(nx);bar()});
-v.addEventListener("loadedmetadata",function(){v.playbackRate=RATE;if(LEN[S.at]&&cur===S.at&&S.t&&Math.abs(v.currentTime-S.t)>.5&&S.t<v.duration-.3)v.currentTime=S.t;bar()});
+  var nx=S.then;if(ov.hidden||ov.dataset.q!==nx)ask(nx);finish(nx);bar()}
+v.addEventListener("ended",endClip);
+v.addEventListener("loadedmetadata",function(){v.playbackRate=RATE;if(LEN[S.at]&&cur===S.at&&S.t&&Math.abs(v.currentTime-S.t)>.5&&S.t<(cutOf(S.at)||v.duration)-.3)v.currentTime=S.t;bar()});
 play.onclick=function(){play.hidden=true;tryPlay()};
+/* ---- 動画の下の操作：−10秒／一時停止・再生／＋10秒／速さ（1倍→1.25倍→1.5倍） ---- */
+var RATES=[1,1.25,1.5];if(!FASTQ&&RATES.indexOf(S.rate)>=0)RATE=S.rate;
+function ctlShow(){var on=!!LEN[S.at]&&cur===S.at;$("ctl").classList.toggle("off",!on);$("cp").textContent=v.paused?"▶ 再生":"⏸ 止める";$("cp").setAttribute("aria-label",v.paused?"再生":"止める");
+  $("cr").textContent="速さ "+(FASTQ?1:RATE).toFixed(RATE===1.25?2:1)+"倍"}
+$("cp").onclick=function(){if(!LEN[S.at])return;if(v.paused){play.hidden=true;tryPlay();track("押した","操作","再生")}else{v.pause();track("押した","操作","止めた")}};
+$("cb").onclick=function(){if(!LEN[S.at])return;v.currentTime=Math.max(0,v.currentTime-10);track("押した","操作","10秒もどった")};
+$("cf").onclick=function(){if(!LEN[S.at])return;v.currentTime=Math.min((cutOf(S.at)||v.duration||LEN[S.at])-.05,v.currentTime+10);track("押した","操作","10秒すすんだ")};
+$("cr").onclick=function(){var i=(RATES.indexOf(RATE)+1)%RATES.length;RATE=FASTQ||RATES[i];if(!FASTQ){S.rate=RATES[i];save()}v.playbackRate=RATE;ctlShow();track("押した","操作","速さ"+RATES[i]+"倍")};
+["play","pause","loadedmetadata","emptied"].forEach(function(n){v.addEventListener(n,ctlShow)});
+v.addEventListener("click",function(){$("cp").onclick()});   /* 動画そのものを押しても止まる／再生 */
 
 /* ---- 面談の日にち選び（v2 の「予約つき」と同じ仕組み：三浦のGoogleカレンダーの空き ?slots=1&type=mendan）。
    質問のテロップと同じ場所（動画の上）に出す。申し込みの時に、立場を1問だけ聞く ---- */
@@ -173,7 +191,7 @@ function booking(){ov.textContent="";ov.className="ov bk";var c=E("div","bkc");o
         if(!REAL){m.textContent="確認用のため、予約は入りません。";ok.disabled=true;return}
         ok.disabled=true;m.textContent="日にちを、お取りしています…";
         var note=["会話型の資料（"+M[route()].name+"）から","立場："+tb,"予想："+lab("q1"),"気になること："+(lab("f5")||lab("q2"))].join("／").slice(0,480);
-        fetch(BOOK,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({type:"mendan",start:iso,name:(s[1].value.trim()+" "+g[1].value.trim()).trim(),email:e[1].value.trim(),phone:p[1].value.trim(),note:note+"／端末の番号："+SID,nick:"",src:(location.pathname+(FROM?"／"+FROM:"")).slice(0,200),test:QS.get("test")==="1"})})
+        fetch(BOOK,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({type:"mendan",start:iso,name:(s[1].value.trim()+" "+g[1].value.trim()).trim(),email:e[1].value.trim(),phone:p[1].value.trim(),note:note+"／端末の番号："+SID,nick:"",src:(location.pathname+(FROM?"／"+FROM:"")).slice(0,200),test:TEST})})
           .then(function(r){return r.json()}).then(function(x){
             if(x&&x.ok){S.booked=x.when||(day+" "+time);save();track("予約した","面談",S.booked);body.textContent="";var gi=E("img","chdone");gi.src="chara/guts.svg";gi.alt="";body.appendChild(gi);body.appendChild(E("h4","","お話しする日が決まりました"));body.appendChild(E("p","msg",S.booked+"（オンライン・約60分）"));body.appendChild(E("p","","確認のメールと、Zoomの入り方をお送りしました。当日、お話しできるのを楽しみにしています。"));back.hidden=true;return}
             ok.disabled=false;m.textContent=x&&x.error==="taken"?"選ばれた時間は、たった今うまりました。おそれいりますが、別の時間をお選びください。":"うまく送れませんでした。入力をご確認のうえ、もう一度お試しください。"})
@@ -189,7 +207,7 @@ function mailForm(){ov.textContent="";ov.className="ov bk";var c=E("div","bkc");
   var back=E("button","sub","質問に戻る");back.type="button";back.onclick=function(){ask(S.at)};ov.appendChild(back);ov.scrollTop=0;
   ok.onclick=function(){if(!nm.value.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())){m.textContent="お名前とメールアドレスをご確認ください。";return}
     ok.disabled=true;m.textContent="お送りしています…";
-    fetch(LOG,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({kind:"soudan",sid:SID,page:M[route()].name,src:FROM,name:nm.value.trim(),mail:em.value.trim(),text:tx.value.trim().slice(0,2000),test:QS.get("test")==="1"})})
+    fetch(LOG,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({kind:"soudan",sid:SID,page:M[route()].name,src:FROM,name:nm.value.trim(),mail:em.value.trim(),text:tx.value.trim().slice(0,2000),test:TEST})})
       .then(function(r){return r.json()}).then(function(x){if(x&&x.ok){track("メール相談","送った","");c.textContent="";c.appendChild(E("p","bh","ご相談を受け付けました"));c.appendChild(E("p","msg","3日以内に、三浦からメールでお返事します。"));return}
         ok.disabled=false;m.textContent="うまく送れませんでした。入力をご確認のうえ、もう一度お試しください。"})
       .catch(function(){ok.disabled=false;m.textContent="通信がうまくいきませんでした。もう一度お試しください。"})}}

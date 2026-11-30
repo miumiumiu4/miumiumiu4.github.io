@@ -68,3 +68,10 @@ header .cs{min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid 
 header .cs[aria-pressed="true"]{background:#06c755;border-color:#06c755}
 header .left{white-space:nowrap;font-size:16px}
 @media(max-width:380px){header .cs{padding:0 10px;font-size:14px}header .left{font-size:15px}}
+
+/* 動画の下の操作ボタン（押す所は44px） */
+.ctl{display:flex;gap:8px;justify-content:center;margin:8px 0 2px}
+.ctl button{flex:1 1 0;min-width:0;max-width:150px;min-height:44px;padding:0 6px;white-space:nowrap;border-radius:22px;border:1.5px solid #c9d3e0;background:#fff;color:#1f2328;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.ctl #cp{font-size:16px}
+.ctl.off{visibility:hidden}
+@media(max-width:380px){.ctl{gap:5px}.ctl button,.ctl #cp{padding:0 4px;font-size:14px}}
