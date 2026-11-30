@@ -11,7 +11,8 @@ var FULL={"三浦":"三浦（代表）","大和":"大和（三浦の息子）"};
 var M=window.MICHI,Q=M.Q,TAG=M.TAG||{},ASK_BEFORE=Math.max(2,.3*(+QS.get("fast")||1));   /* ふつうは2秒前。確かめる時の早送りでも取りこぼさない */
 /* フルコースを開けるか（できるまでは、公開版の「もう少しくわしく見る」は MORE の住所へ） */
 var FULLON=!!window.KAIWA_FULL||QS.get("full")==="1";
-function isEntry(id){return id==="q0"||id==="qc"||id==="qf"}
+function isEntry(id){return id==="q0"||id==="qc"||id==="qf"||id==="qf2"}
+var MIDSNAP=null;   /* 12/1：途中まで見た端末も、まず入口（はい／いいえ）から。続きの場所はここに取っておく */
 function qd(qid){var q=Q[qid];if(!q.same)return q;var b=Q[q.same];
   return{r:q.r,t:b.t,line:b.line,o:q.o.map(function(o){var x=b.o[o[0]];return[x[0],o[1],x[2]]})}}
 function lab(qid){var i=S.ans[qid];return typeof i==="number"&&Q[qid]?qd(qid).o[i][0]:""}
@@ -98,13 +99,21 @@ function ask(qid){var q=qd(qid);ov.textContent="";var entry=isEntry(qid);ov.clas
   ci.src="chara/"+(entry?"hello":qid===M[q.r].end?"guts":"think")+".svg";
   var h=document.createElement("p");h.className="qt";h.textContent=q.t;hd.appendChild(h);hd.appendChild(ci);ov.appendChild(hd);
   if(q.line){var l=document.createElement("p");l.className="line";l.textContent=q.line;ov.appendChild(l)}
-  q.o.forEach(function(o,i){var b=document.createElement("button");b.type="button";b.textContent=o[0];if(o[2]==="sub")b.className="sub";
+  if(MIDSNAP&&(qid==="qc"||qid==="qf2")){var rb=document.createElement("button");rb.type="button";rb.textContent="前回の続きから見る";
+    rb.onclick=function(){track("押した","入口","前回の続きから見る");S=MIDSNAP;MIDSNAP=null;save();resume(true)};ov.appendChild(rb)}
+  q.o.forEach(function(o,i){var b=document.createElement("button");b.type="button";b.textContent=o[0];if(o[2]==="sub"||MIDSNAP&&(qid==="qc"||qid==="qf2"))b.className="sub";
     b.onclick=function(){choose(qid,i)};ov.appendChild(b)});
   ov.hidden=false;
   if(qid===M[q.r].end){S.pct[q.r]=1;save();bar()}}   /* 最後の質問（面談）が見えたら、棒は端まで */
 /* 最後の動画が終わる2秒前に質問が出て、終わる前に押された時も、その動画は見終わった扱い（棒が100%まで行く） */
 function finish(qid){if(S.at===qid||!LEN[S.at])return;var done=S.at;S.at=qid;S.last=done;S.t=0;addPast(done);save()}
-function choose(qid,i){var o=qd(qid).o[i],go=o[1];finish(qid);track("押した",qid+"："+qd(qid).t.slice(0,30),o[0]);
+function choose(qid,i){var o=qd(qid).o[i],go=o[1];
+  if(MIDSNAP&&isEntry(qid)){if(go==="stop"||Q[go]||qid==="qf"&&i===0)track("押した",qid+"："+qd(qid).t.slice(0,30),o[0]);
+    if(go==="stop"){S=MIDSNAP;MIDSNAP=null;save();ov.textContent="";ov.appendChild(E("p","qt","いつでもこのページから見られます"));return}   /* いいえ：続きの場所は消さない */
+    if(qid==="qf"&&i===0){ask("qf2");return}
+    if(Q[go]){ask(go);return}                                                  /* はい → コースを選ぶ画面（続きの印つき） */
+    track("選び直した","入口",o[0]);MIDSNAP=null;fresh()}                       /* コースを選んだ＝最初から */
+  finish(qid);track("押した",qid+"："+qd(qid).t.slice(0,30),o[0]);
   S.ans[qid]=i;if(o[2]&&o[2]!=="sub")S.code[qid]=o[2];
   if(go==="more"){if(FULLON)go=M.full.start;else if(MORE){save();location.href=MORE;return}else go="soon"}
   if(go==="book"){if(BOOK){save();bar();booking();return}go="soon"}
@@ -274,8 +283,8 @@ function resume(auto){if(LEN[S.at]){load_(S.at);ov.hidden=true;if(auto)tryPlay()
   else{var last=S.last||S.seen[S.seen.length-1];if(last&&LEN[last]){load_(last);v.addEventListener("loadedmetadata",function f(){v.removeEventListener("loadedmetadata",f);v.currentTime=Math.max(0,v.duration-.1)});capShow(-1)}ask(S.at);if(TAG[last]&&aft(TAG[last],S.at))tagAt(last,1e9)}bar()}
 function again(){ov.textContent="";ov.className="ov full";ov.dataset.q="again";
   var h=E("p","qt","前回の続きがあります");ov.appendChild(h);
-  [["続きから見る",""],["3分ダッシュを最初から","dash"],["フルコースを最初から","full"]].forEach(function(x){var b=E("button",x[1]?"sub":"",x[0]);b.type="button";
-    b.onclick=x[1]?function(){track("選び直した","続き",x[0]);fresh();beginCourse(x[1])}:function(){track("押した","続き",x[0]);resume(true)};ov.appendChild(b)});ov.hidden=false;var w=S.last||S.at;if(LEN[w])load_(w)}
+  [["続きから見る",""],["最初から見る","top"]].forEach(function(x){var b=E("button",x[1]?"sub":"",x[0]);b.type="button";   /* 12/1 さとぴー：最初から＝入口（はい／いいえ）から */
+    b.onclick=x[1]?function(){track("選び直した","続き",x[0]);fresh();S.at="q0";save();load_("d1");ask("q0");bar()}:function(){track("押した","続き",x[0]);resume(true)};ov.appendChild(b)});ov.hidden=false;var w=S.last||S.at;if(LEN[w])load_(w)}
 
 /* ---- はじめ：長さの一覧と字幕を読んでから、入口か続きを出す ---- */
 var dirs=["media/"].concat(FULLON?Object.keys(M.DIR||{}).map(function(k){return M.DIR[k]}):[]);
@@ -286,11 +295,11 @@ Promise.all(dirs.map(function(d){return getJSON(d+"list.json").then(function(l){
   var DONE=S.at===M.dash.end||S.at===M.full.end||!!S.booked;
   if(DONE){fresh();track("開いた","q0","見終わったあと、もう一度")}
   S.seen.forEach(function(id){if(id!==S.at&&LEN[id])addPast(id)});
-  var MID=!DONE&&S.seen.length&&!isEntry(S.at)&&S.at!=="stop"&&!(QS.get("start")==="full");
+  var MID=!DONE&&S.seen.length&&!isEntry(S.at)&&S.at!=="stop";
   var FROMFULL=FULLON&&QS.get("start")==="full"&&(isEntry(S.at)||S.at==="stop"||!S.seen.length);   /* ?start=full：続きが無ければフルコースの質問1から */
   if(FROMFULL){S.at="qf";S.route="full";save();load_("dash1_full");ask("qf")}   /* 押してから①を始める（音が出る） */
   else if(isEntry(S.at)||S.at==="stop"||!(LEN[S.at]||Q[S.at])){S.at="q0";load_("d1");ask("q0")}   /* d1 を先に読み込んでおく＝押してすぐ始まる */
-  else if(MID){again()}                                                    /* 途中まで見た端末：続きから／最初から を1回だけ聞く */
+  else if(MID){MIDSNAP=JSON.parse(JSON.stringify(S));ask(QS.get("start")==="full"?"qf":"q0")}   /* 途中まで見た端末も入口から（続きは［はい］のあと） */
   else{var last=S.last||S.seen[S.seen.length-1];if(last&&LEN[last]){load_(last);v.addEventListener("loadedmetadata",function f(){v.removeEventListener("loadedmetadata",f);v.currentTime=Math.max(0,v.duration-.1)});capShow(-1)}ask(S.at);if(TAG[last]&&aft(TAG[last],S.at))tagAt(last,1e9)}
   if(!DONE)track("開いた",S.at,FROMFULL?"フルコースから":MID?"途中から":"はじめて");
   bar()});
