@@ -60,3 +60,11 @@ main{padding:96px 16px 40px;padding-top:calc(96px + env(safe-area-inset-top))}
 /* 中身が画面より長い時も、上の質問の文まで戻れるように（flex-end だと上が切れる） */
 .ov{justify-content:flex-start}.ov>:first-child{margin-top:auto}.ov.full>:last-child{margin-bottom:auto}.ov.bk>:first-child{margin-top:0}
 @media(max-width:380px){.ov .qt{font-size:20px}}
+
+/* 上の帯：コースの切り替え（押す所は高さ40px以上）と「あと約◯分」 */
+header .row{align-items:center;gap:8px}
+header .ver{display:flex;gap:6px;flex:none}
+header .cs{min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+header .cs[aria-pressed="true"]{background:#06c755;border-color:#06c755}
+header .left{white-space:nowrap;font-size:16px}
+@media(max-width:380px){header .cs{padding:0 10px;font-size:14px}header .left{font-size:15px}}

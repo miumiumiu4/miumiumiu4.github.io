@@ -43,7 +43,7 @@ var $=function(i){return document.getElementById(i)};
 var v=$("v"),ov=$("ov"),play=$("play"),stage=$("stage");
 var LEN={},CAP={},DIRMAP={},S=load();
 
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.at&&s.seenR)return s}catch(e){}return{at:"q0",t:0,ans:{},code:{},seen:[],seenR:{dash:[],full:[]},named:{},pct:{dash:0,full:0},chain:[],ci:0,then:"",last:"",route:"dash"}}
+function load(force){if(!force)try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.at&&s.seenR)return s}catch(e){}return{at:"q0",t:0,ans:{},code:{},seen:[],seenR:{dash:[],full:[]},named:{},pct:{dash:0,full:0},chain:[],ci:0,then:"",last:"",route:"dash"}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function getJSON(u){return fetch(u+(window.KAIWA_V?"?v="+window.KAIWA_V:""),{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()})}
 
@@ -84,7 +84,7 @@ function bar(){var r=route(),rem,t=0;
   else rem=restQ(S.at==="stop"?"q0":S.at);
   var el=w0+t,p=el+rem>0?el/(el+rem):0;if(S.at===M[r].end)p=1;
   S.pct[r]=Math.max(p,S.pct[r]||0);p=S.pct[r];
-  document.querySelector("#top .ver").textContent=M[r].name;
+  var vb=document.querySelector("#top .ver");if(vb&&!vb.querySelector("button"))courseBtns(vb);if(vb)[].forEach.call(vb.children,function(b){b.setAttribute("aria-pressed",String(b.dataset.r===r))});
   $("bar").style.width=(p*100)+"%";var w=$("walker");w.style.left="calc("+p+" * (100% - "+(w.offsetWidth||60)+"px))";
   $("left").textContent=rem>=15?"あと約"+Math.max(1,Math.round(rem/60))+"分":""}
 
@@ -109,6 +109,7 @@ function choose(qid,i){var o=qd(qid).o[i],go=o[1];finish(qid);track("押した",
   if(go==="soon"){var s=ov.querySelector(".soon");if(!s){s=document.createElement("p");s.className="soon";ov.appendChild(s)}s.textContent="「"+o[0]+"」は準備中です";save();bar();return}
   if(go==="stop"){ov.textContent="";var p=document.createElement("p");p.className="qt";p.textContent="いつでもこのページから見られます";ov.appendChild(p);S.at="stop";save();bar();return}
   var r=parse(go),clips=r.clips.filter(function(c){return!(c.skip&&seen(c.id))}).map(function(c){return c.id});
+  if(Q[r.then].r!==S.route&&qid!=="q0"&&qid!=="qf"){S.pos=S.pos||{};S.pos[S.route]={at:qid,chain:[],ci:0,then:"",t:0,last:S.last}}
   S.route=Q[r.then].r;
   if(!clips.length){S.at=r.then;save();ask(r.then);bar();return}
   S.chain=clips;S.ci=0;S.then=r.then;start(clips[0],true)}
@@ -203,18 +204,43 @@ function addPast(id){if(document.querySelector('.pastv[data-id="'+id+'"]'))retur
     if(!d.open){var x=d.querySelector("video");if(x)x.pause()}});
   $("past").appendChild(d)}
 
+/* ---- 上の帯のコースの切り替え［3分ダッシュ］［フルコース］。元のコースの場所は覚えておき、戻れば続きから ---- */
+function courseBtns(box){box.textContent="";["dash","full"].forEach(function(r){var b=E("button","cs",M[r].name);b.type="button";b.dataset.r=r;
+  b.onclick=function(){switchTo(r)};box.appendChild(b)})}
+function beginCourse(R){S.route=R;var q1=R==="dash"?"q1":"f1";
+  if(seen("d1")){S.at=q1;S.last="d1";save();ov.hidden=true;resume(true)}
+  else{S.chain=["d1"];S.ci=0;S.then=q1;start("d1",true)}bar()}
+function switchTo(R){var r=route();if(R===r&&S.at!=="q0"&&S.at!=="qf"&&ov.dataset.q!=="again")return;try{v.pause()}catch(e){}
+  track("切り替えた","コース",M[R].name);S.pos=S.pos||{};
+  if(S.at!=="q0"&&S.at!=="qf"&&S.at!=="stop"&&R!==r)S.pos[r]={at:S.at,chain:S.chain,ci:S.ci,then:S.then,t:(cur===S.at?v.currentTime:S.t)||0,last:S.last};
+  var p=S.pos[R];if(p&&R!==r){delete S.pos[R];S.route=R;S.at=p.at;S.chain=p.chain;S.ci=p.ci;S.then=p.then;S.t=p.t;S.last=p.last;save();ov.hidden=true;resume(true);bar();return}
+  beginCourse(R)}
+
+/* ---- 途中まで見た端末：［続きから見る］［最初から見る（コースを選び直す）］（動画の上に1回だけ） ---- */
+function fresh(){var nm=S.named;S=load.call(null,true);S.named=nm||{};save();pastN=0;$("past").textContent="";cur=null}
+function resume(auto){if(LEN[S.at]){load_(S.at);ov.hidden=true;if(auto)tryPlay();else play.hidden=false}
+  else{var last=S.last||S.seen[S.seen.length-1];if(last&&LEN[last]){load_(last);v.addEventListener("loadedmetadata",function f(){v.removeEventListener("loadedmetadata",f);v.currentTime=Math.max(0,v.duration-.1)});capShow(-1)}ask(S.at);if(TAG[last]&&aft(TAG[last],S.at))tagAt(last,1e9)}bar()}
+function again(){ov.textContent="";ov.className="ov full";ov.dataset.q="again";
+  var h=E("p","qt","前回の続きがあります");ov.appendChild(h);
+  [["続きから見る",""],["3分ダッシュを最初から","dash"],["フルコースを最初から","full"]].forEach(function(x){var b=E("button",x[1]?"sub":"",x[0]);b.type="button";
+    b.onclick=x[1]?function(){track("選び直した","続き",x[0]);fresh();beginCourse(x[1])}:function(){track("押した","続き",x[0]);resume(true)};ov.appendChild(b)});ov.hidden=false;var w=S.last||S.at;if(LEN[w])load_(w)}
+
 /* ---- はじめ：長さの一覧と字幕を読んでから、入口か続きを出す ---- */
 var dirs=["media/"].concat(FULLON?Object.keys(M.DIR||{}).map(function(k){return M.DIR[k]}):[]);
 Promise.all(dirs.map(function(d){return getJSON(d+"list.json").then(function(l){Object.keys(l).forEach(function(id){LEN[id]=l[id];DIRMAP[id]=d})}).catch(function(){})})).then(function(){
   return Promise.all(Object.keys(LEN).map(function(id){return getJSON(DIRMAP[id]+id+".json").then(function(j){CAP[id]=j}).catch(function(){})}))
 }).then(function(){
+  /* 最後まで見終わった端末は、コースを選ぶ入口から（11/30 さとぴー「リンクを開いたらすぐ選択肢」） */
+  var DONE=S.at===M.dash.end||S.at===M.full.end||!!S.booked;
+  if(DONE){fresh();track("開いた","q0","見終わったあと、もう一度")}
   S.seen.forEach(function(id){if(id!==S.at&&LEN[id])addPast(id)});
+  var MID=!DONE&&S.seen.length&&S.at!=="q0"&&S.at!=="qf"&&S.at!=="stop"&&!(QS.get("start")==="full");
   var FROMFULL=FULLON&&QS.get("start")==="full"&&(S.at==="q0"||S.at==="qf"||S.at==="stop"||!S.seen.length);   /* ?start=full：続きが無ければフルコースの質問1から */
   if(FROMFULL){S.at="qf";S.route="full";save();load_("d1");ask("qf")}   /* 押してから①を始める（音が出る） */
   else if(S.at==="q0"||S.at==="qf"&&!FROMFULL||S.at==="stop"||!(LEN[S.at]||Q[S.at])){S.at="q0";load_("d1");ask("q0")}   /* d1 を先に読み込んでおく＝押してすぐ始まる */
-  else if(LEN[S.at]){load_(S.at);play.hidden=false}                       /* 続きから（画面では何も言わない） */
+  else if(MID){again()}                                                    /* 途中まで見た端末：続きから／最初から を1回だけ聞く */
   else{var last=S.last||S.seen[S.seen.length-1];if(last&&LEN[last]){load_(last);v.addEventListener("loadedmetadata",function f(){v.removeEventListener("loadedmetadata",f);v.currentTime=Math.max(0,v.duration-.1)});capShow(-1)}ask(S.at);if(TAG[last]&&aft(TAG[last],S.at))tagAt(last,1e9)}
-  track("開いた",S.at,FROMFULL?"フルコースから":S.seen.length>1||LEN[S.at]?"続きから":"はじめて");
+  if(!DONE)track("開いた",S.at,FROMFULL?"フルコースから":MID?"途中から":"はじめて");
   bar()});
 window.addEventListener("resize",bar);
 window.__v3={S:function(){return S},v:v};window.__load=function(id){cur=null;var same=v.getAttribute("src")===src(id);load_(id);return same?Promise.resolve():new Promise(function(r){v.addEventListener("loadedmetadata",function(){r()},{once:true})})};   /* 確かめる用 */
