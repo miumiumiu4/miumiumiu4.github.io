@@ -1,0 +1,26 @@
+{
+ "title": "de3nokoru",
+ "voice": "de3nokoru_voice.wav",
+ "tempo": {
+  "三浦": 1.2,
+  "大和": 1.5
+ },
+ "lines": [
+  {
+   "no": 1,
+   "speaker": "大和",
+   "start": 0.3,
+   "end": 3.77,
+   "caption": "それでも、けっこう残る、って予想したんだね。",
+   "yomi": "それでも、けっこう残る、って、予想したんだね。"
+  },
+  {
+   "no": 2,
+   "speaker": "三浦",
+   "start": 4.27,
+   "end": 4.93,
+   "caption": "見てみましょう。",
+   "yomi": "見てみましょう。"
+  }
+ ]
+}

@@ -29,7 +29,14 @@ function src(id){return (DIRMAP[id]||"media/")+(NEEDG?"q/":"")+id+".mp4"+VQ}
 function quiet(){if(!NEEDG){try{v.volume=VOL}catch(e){}}}
 var RATE=+QS.get("fast")||1;
 /* 出し分け（build_variants.py が入れる）：BOOK＝予約の仕組みの住所／"sample"＝例の日にち（送らない）／空＝準備中。MORE＝「もう少しくわしく見る」の行き先／空＝準備中 */
-var BOOK=window.KAIWA_BOOK||"",MORE=window.KAIWA_MORE||"";   /* 確かめる時だけ ?fast=16 */
+var BOOK=window.KAIWA_BOOK||"",MORE=window.KAIWA_MORE||"";
+/* ---- 押したボタンの記録（画面では何も言わない）。送り先は予約の仕組みと同じ。端末ごとのでたらめな番号でつなぐ ---- */
+var LOG=window.KAIWA_LOG||(BOOK&&BOOK!=="sample"?BOOK:""),SID=(function(){var k="kaiwa_sid",x="";try{x=localStorage.getItem(k)||""}catch(e){}
+  if(!/^[a-z0-9]{16}$/.test(x)){var a=new Uint8Array(16),c="abcdefghijkmnpqrstuvwxyz23456789";try{crypto.getRandomValues(a)}catch(e){for(var i=0;i<16;i++)a[i]=Math.random()*256}x="";for(var j=0;j<16;j++)x+=c.charAt(a[j]%c.length);try{localStorage.setItem(k,x)}catch(e){}}return x})();
+var FROM=(QS.get("utm_source")||QS.get("from")||"")+(document.referrer?"｜"+document.referrer.slice(0,120):""),lastT=Date.now();
+function track(type,key,val){if(!LOG)return;var now=Date.now(),b=JSON.stringify({sid:SID,page:(window.MICHI&&S?M[route()].name:""),src:FROM,k:(QS.get("k")||"").slice(0,40),ua:navigator.userAgent.slice(0,120),
+  ev:{t:new Date(now).toISOString(),type:type,key:key,val:val==null?"":String(val),sec:Math.round((now-lastT)/1000)}});lastT=now;
+  try{if(!(navigator.sendBeacon&&navigator.sendBeacon(LOG,new Blob([b],{type:"text/plain"}))))fetch(LOG,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:b})}catch(e){}}   /* 確かめる時だけ ?fast=16 */
 
 var $=function(i){return document.getElementById(i)};
 var v=$("v"),ov=$("ov"),play=$("play"),stage=$("stage");
@@ -82,7 +89,10 @@ function bar(){var r=route(),rem,t=0;
 
 /* ---- 質問のテロップ（画面の動画の上。画面は動かない） ---- */
 function ask(qid){var q=qd(qid);ov.textContent="";ov.className="ov"+(qid===M.dash.start?" full":"");ov.dataset.q=qid;
-  var h=document.createElement("p");h.className="qt";h.textContent=q.t;ov.appendChild(h);
+  /* お店のキャラクター（しゃべらない）：入口は hello、最後の面談の質問は guts、ほかの質問は think */
+  var hd=document.createElement("div");hd.className="qh";var ci=document.createElement("img");ci.className="chq";ci.alt="";
+  ci.src="chara/"+(qid===M.dash.start?"hello":qid===M[q.r].end?"guts":"think")+".svg";
+  var h=document.createElement("p");h.className="qt";h.textContent=q.t;hd.appendChild(h);hd.appendChild(ci);ov.appendChild(hd);
   if(q.line){var l=document.createElement("p");l.className="line";l.textContent=q.line;ov.appendChild(l)}
   q.o.forEach(function(o,i){var b=document.createElement("button");b.type="button";b.textContent=o[0];if(o[2]==="sub")b.className="sub";
     b.onclick=function(){choose(qid,i)};ov.appendChild(b)});
@@ -90,10 +100,11 @@ function ask(qid){var q=qd(qid);ov.textContent="";ov.className="ov"+(qid===M.das
   if(qid===M[q.r].end){S.pct[q.r]=1;save();bar()}}   /* 最後の質問（面談）が見えたら、棒は端まで */
 /* 最後の動画が終わる2秒前に質問が出て、終わる前に押された時も、その動画は見終わった扱い（棒が100%まで行く） */
 function finish(qid){if(S.at===qid||!LEN[S.at])return;var done=S.at;S.at=qid;S.last=done;S.t=0;addPast(done);save()}
-function choose(qid,i){var o=qd(qid).o[i],go=o[1];finish(qid);
+function choose(qid,i){var o=qd(qid).o[i],go=o[1];finish(qid);track("押した",qid+"："+qd(qid).t.slice(0,30),o[0]);
   S.ans[qid]=i;if(o[2]&&o[2]!=="sub")S.code[qid]=o[2];
   if(go==="more"){if(FULLON)go=M.full.start;else if(MORE){save();location.href=MORE;return}else go="soon"}
   if(go==="book"){if(BOOK){save();bar();booking();return}go="soon"}
+  if(go==="mail"){if(LOG){save();bar();mailForm();return}go="soon"}
   if(go==="soon"){var s=ov.querySelector(".soon");if(!s){s=document.createElement("p");s.className="soon";ov.appendChild(s)}s.textContent="「"+o[0]+"」は準備中です";save();bar();return}
   if(go==="stop"){ov.textContent="";var p=document.createElement("p");p.className="qt";p.textContent="いつでもこのページから見られます";ov.appendChild(p);S.at="stop";save();bar();return}
   var r=parse(go),clips=r.clips.filter(function(c){return!(c.skip&&seen(c.id))}).map(function(c){return c.id});
@@ -160,12 +171,26 @@ function booking(){ov.textContent="";ov.className="ov bk";var c=E("div","bkc");o
         if(!REAL){m.textContent="確認用のため、予約は入りません。";ok.disabled=true;return}
         ok.disabled=true;m.textContent="日にちを、お取りしています…";
         var note=["会話型の資料（"+M[route()].name+"）から","立場："+tb,"予想："+lab("q1"),"気になること："+(lab("f5")||lab("q2"))].join("／").slice(0,480);
-        fetch(BOOK,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({type:"mendan",start:iso,name:(s[1].value.trim()+" "+g[1].value.trim()).trim(),email:e[1].value.trim(),phone:p[1].value.trim(),note:note,nick:"",src:location.pathname.slice(0,200)})})
+        fetch(BOOK,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({type:"mendan",start:iso,name:(s[1].value.trim()+" "+g[1].value.trim()).trim(),email:e[1].value.trim(),phone:p[1].value.trim(),note:note+"／端末の番号："+SID,nick:"",src:(location.pathname+(FROM?"／"+FROM:"")).slice(0,200),test:QS.get("test")==="1"})})
           .then(function(r){return r.json()}).then(function(x){
-            if(x&&x.ok){S.booked=x.when||(day+" "+time);save();body.textContent="";body.appendChild(E("h4","","お話しする日が決まりました"));body.appendChild(E("p","msg",S.booked+"（オンライン・約60分）"));body.appendChild(E("p","","確認のメールと、Zoomの入り方をお送りしました。当日、お話しできるのを楽しみにしています。"));back.hidden=true;return}
+            if(x&&x.ok){S.booked=x.when||(day+" "+time);save();track("予約した","面談",S.booked);body.textContent="";var gi=E("img","chdone");gi.src="chara/guts.svg";gi.alt="";body.appendChild(gi);body.appendChild(E("h4","","お話しする日が決まりました"));body.appendChild(E("p","msg",S.booked+"（オンライン・約60分）"));body.appendChild(E("p","","確認のメールと、Zoomの入り方をお送りしました。当日、お話しできるのを楽しみにしています。"));back.hidden=true;return}
             ok.disabled=false;m.textContent=x&&x.error==="taken"?"選ばれた時間は、たった今うまりました。おそれいりますが、別の時間をお選びください。":"うまく送れませんでした。入力をご確認のうえ、もう一度お試しください。"})
           .catch(function(){ok.disabled=false;m.textContent="通信がうまくいきませんでした。もう一度お試しください。"})}}
   }).catch(function(){body.textContent="";body.appendChild(E("p","msg","空いている日にちを読み込めませんでした。少し時間をおいて、もう一度開いてください。"))})}
+
+/* ---- メールで相談する（日にち選びと同じ場所に出す）。送り先は予約の仕組み。お知らせと受付メールは向こうで ---- */
+function mailForm(){ov.textContent="";ov.className="ov bk";var c=E("div","bkc");ov.appendChild(c);
+  c.appendChild(E("p","bh","メールで相談する"));c.appendChild(E("p","bs","三浦から、メールでお返事します"));
+  function fld(l,t,ac){var d=E("label","fld",l),i=E(t==="area"?"textarea":"input");if(t!=="area")i.type=t;else i.rows=4;if(ac)i.autocomplete=ac;d.appendChild(i);c.appendChild(d);return i}
+  var nm=fld("お名前","text","name"),em=fld("メールアドレス","email","email"),tx=fld("ご相談の内容","area");
+  var ok=E("button","main","この内容で送る"),m=E("p","msg");ok.type="button";c.appendChild(ok);c.appendChild(m);c.appendChild(E("p","pt","ご入力いただいた情報は、ご相談へのお返事のためだけに使います。"));
+  var back=E("button","sub","質問に戻る");back.type="button";back.onclick=function(){ask(S.at)};ov.appendChild(back);ov.scrollTop=0;
+  ok.onclick=function(){if(!nm.value.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())){m.textContent="お名前とメールアドレスをご確認ください。";return}
+    ok.disabled=true;m.textContent="お送りしています…";
+    fetch(LOG,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({kind:"soudan",sid:SID,page:M[route()].name,src:FROM,name:nm.value.trim(),mail:em.value.trim(),text:tx.value.trim().slice(0,2000),test:QS.get("test")==="1"})})
+      .then(function(r){return r.json()}).then(function(x){if(x&&x.ok){track("メール相談","送った","");c.textContent="";c.appendChild(E("p","bh","ご相談を受け付けました"));c.appendChild(E("p","msg","3日以内に、三浦からメールでお返事します。"));return}
+        ok.disabled=false;m.textContent="うまく送れませんでした。入力をご確認のうえ、もう一度お試しください。"})
+      .catch(function(){ok.disabled=false;m.textContent="通信がうまくいきませんでした。もう一度お試しください。"})}}
 
 /* ---- 見た動画は小さく畳んで、見返せる（下に置くので、今の動画の位置は動かない） ---- */
 var pastN=0;
@@ -187,6 +212,7 @@ Promise.all(dirs.map(function(d){return getJSON(d+"list.json").then(function(l){
   else if(LEN[S.at]){load_(S.at);play.hidden=false}                       /* 続きから（画面では何も言わない） */
   else{var last=S.last||S.seen[S.seen.length-1];if(last&&LEN[last]){load_(last);v.addEventListener("loadedmetadata",function f(){v.removeEventListener("loadedmetadata",f);v.currentTime=Math.max(0,v.duration-.1)});capShow(-1)}ask(S.at);if(TAG[last]&&TAG[last].after===S.at)tagAt(last,1e9)}
   bar()});
+track("開いた",S.at,S.seen.length?"続きから":"はじめて");
 window.addEventListener("resize",bar);
 window.__v3={S:function(){return S},v:v};window.__load=function(id){cur=null;var same=v.getAttribute("src")===src(id);load_(id);return same?Promise.resolve():new Promise(function(r){v.addEventListener("loadedmetadata",function(){r()},{once:true})})};   /* 確かめる用 */
 })();

@@ -50,3 +50,13 @@ main{padding:96px 16px 40px;padding-top:calc(96px + env(safe-area-inset-top))}
 .yomu summary,.pastv summary{cursor:pointer;color:var(--gd);font-weight:700;font-size:17px;min-height:40px;display:flex;align-items:center}
 .yomu p{margin:6px 0;font-size:17px}.yomu p b{color:var(--gd);margin-right:6px}
 .pastv video{display:block;width:min(100%,240px);margin:6px 0 10px;border-radius:10px;background:#1f2328}
+
+/* お店のキャラクター（しゃべらない・吹き出しなし）。質問の文の右に小さく */
+.ov .qh{display:flex;align-items:flex-start;gap:8px}.ov .qh .qt{flex:1;min-width:0}
+.chq{flex:none;width:64px;height:64px;margin-top:2px}
+.ov.full .chq{width:84px;height:84px}
+.chdone{display:block;width:88px;height:88px;margin:0 auto 6px}
+@media(max-width:380px){.chq{width:54px;height:54px}.ov.full .chq{width:72px;height:72px}}
+/* 中身が画面より長い時も、上の質問の文まで戻れるように（flex-end だと上が切れる） */
+.ov{justify-content:flex-start}.ov>:first-child{margin-top:auto}.ov.full>:last-child{margin-bottom:auto}.ov.bk>:first-child{margin-top:0}
+@media(max-width:380px){.ov .qt{font-size:20px}}

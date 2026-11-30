@@ -1,0 +1,26 @@
+{
+ "title": "de3hanbun",
+ "voice": "de3hanbun_voice.wav",
+ "tempo": {
+  "三浦": 1.2,
+  "大和": 1.5
+ },
+ "lines": [
+  {
+   "no": 1,
+   "speaker": "大和",
+   "start": 0.3,
+   "end": 3.08,
+   "caption": "半分くらいになる、って予想したんだね。",
+   "yomi": "半分くらいになる、って、予想したんだね。"
+  },
+  {
+   "no": 2,
+   "speaker": "三浦",
+   "start": 3.58,
+   "end": 4.24,
+   "caption": "見てみましょう。",
+   "yomi": "見てみましょう。"
+  }
+ ]
+}

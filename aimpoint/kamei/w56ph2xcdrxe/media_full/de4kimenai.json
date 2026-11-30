@@ -1,0 +1,26 @@
+{
+ "title": "de4kimenai",
+ "voice": "de4kimenai_voice.wav",
+ "tempo": {
+  "三浦": 1.2,
+  "大和": 1.5
+ },
+ "lines": [
+  {
+   "no": 1,
+   "speaker": "大和",
+   "start": 0.3,
+   "end": 1.92,
+   "caption": "まだ決めていないんだって。",
+   "yomi": "まだ、決めていないんだって。"
+  },
+  {
+   "no": 2,
+   "speaker": "三浦",
+   "start": 2.42,
+   "end": 3.56,
+   "caption": "一緒に考えましょう。",
+   "yomi": "一緒に、考えましょう。"
+  }
+ ]
+}

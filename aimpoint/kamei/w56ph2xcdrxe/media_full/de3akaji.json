@@ -1,0 +1,26 @@
+{
+ "title": "de3akaji",
+ "voice": "de3akaji_voice.wav",
+ "tempo": {
+  "三浦": 1.2,
+  "大和": 1.5
+ },
+ "lines": [
+  {
+   "no": 1,
+   "speaker": "大和",
+   "start": 0.3,
+   "end": 2.76,
+   "caption": "赤字になる、って予想したんだね。",
+   "yomi": "赤字になる、って、予想したんだね。"
+  },
+  {
+   "no": 2,
+   "speaker": "三浦",
+   "start": 3.26,
+   "end": 3.92,
+   "caption": "見てみましょう。",
+   "yomi": "見てみましょう。"
+  }
+ ]
+}
