@@ -31,7 +31,7 @@ main{padding:96px 16px 40px;padding-top:calc(96px + env(safe-area-inset-top))}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .bkc .chips button{width:auto;min-height:44px;padding:4px 14px;border-radius:22px;border:1.5px solid #c9d1da;font-size:16px;box-shadow:none}
 .bkc .chips button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
-.bkc .fld{display:block;font-size:15px;font-weight:700;margin:6px 0}.bkc .fld input{display:block;width:100%;min-height:44px;font:inherit;font-size:16px;font-weight:400;border:1.5px solid #c9d1da;border-radius:10px;padding:6px 10px;margin-top:2px}
+.bkc .fld{display:block;font-size:15px;font-weight:700;margin:6px 0}.bkc .fld input,.bkc .fld textarea{display:block;width:100%;min-height:44px;font:inherit;font-size:16px;font-weight:400;border:1.5px solid #c9d1da;border-radius:10px;padding:6px 10px;margin-top:2px}
 .bkc button.main{margin-top:12px;background:var(--g);color:#fff;border-color:var(--g)}.bkc button.main:hover{background:#05a647}
 .play{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;background:rgba(6,199,85,.95);box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer}
 .play::after{content:"";position:absolute;left:33px;top:24px;border-left:28px solid #fff;border-top:18px solid transparent;border-bottom:18px solid transparent}
