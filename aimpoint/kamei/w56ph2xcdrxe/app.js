@@ -119,6 +119,7 @@ function choose(qid,i){var o=qd(qid).o[i],go=o[1];
   if(go==="book"){if(BOOK){save();bar();booking();return}go="soon"}
   if(go==="mail"){if(LOG){save();bar();mailForm();return}go="soon"}
   if(go==="yt"&&M.YT){save();bar();ytOpen();return}
+  if(go==="v3"&&window.KAIWA_V3){save();var u=window.KAIWA_V3+"?from=dash"+(S.code.q2?"&w="+S.code.q2:"")+(S.code.f2?"&n="+S.code.f2:"")+(QS.get("k")?"&k="+encodeURIComponent(QS.get("k").slice(0,12)):"")+(TEST?"&test=1":"");location.href=u;return}   /* 12/6 面談前決着メソッド v3 へ */
   if(go==="soon"){var s=ov.querySelector(".soon");if(!s){s=document.createElement("p");s.className="soon";ov.appendChild(s)}s.textContent="「"+o[0]+"」は準備中です";save();bar();return}
   if(go==="stop"){ov.textContent="";var p=document.createElement("p");p.className="qt";p.textContent="いつでもこのページから見られます";ov.appendChild(p);S.at="stop";save();bar();return}
   var r=parse(go),clips=r.clips.filter(function(c){return!(c.skip&&seen(c.id))}).map(function(c){return c.id});
