@@ -69,7 +69,7 @@ footer{margin-top:26px;text-align:center;font-size:13px;color:var(--muted)}
 <script>
 (function(){
 // ===== 設定 =====
-var LIVE = false;                       // 予約 Apps Script に type 'saiyo' を足したら true にする
+var LIVE = true;                        // 12/6 予約 Apps Script v16 に type saiyo を足した（採用面談・30分・1日2枠に数えない）
 var TYPE = LIVE ? 'saiyo' : 'consult';  // 見本のあいだは 30分枠（consult）の空きで表示だけする
 var PREVIEW = !LIVE || /[?&]preview=1(&|$)/.test(location.search);
 try { Booking.prefetch(TYPE); } catch (e) {}
