@@ -47,7 +47,7 @@ var CW={money:{v:TA,s:841,e:871,who:"田岡さん",cap:"未経験から始めて
   jibun:{v:TA,s:935,e:967,who:"田岡さん",cap:"9年迷った僕でも、結果を出せた。やることが全部決まっている"},
   kazoku:{v:M,s:1132,e:1181,who:"松本さん",cap:"ひとりの頃は家族旅行なんて行けなかった。1年後、家族3人で沖縄へ"}};
 var PLAYED=[];function seen(c){return PLAYED.some(function(p){return p.v===c.v&&c.s<p.e&&p.s<c.e})}
-function cw(at,L){var c=CW[S.w];if(!c||at!==({money:4,hito:3,jibun:2,kazoku:2})[S.w]||seen(c))return say(L);
+function cw(at,L){var c=CW[S.w];if(!c||at!==({money:4,hito:3,jibun:2,kazoku:2})[S.w]||seen(c)||(S.w==="kazoku"&&S.a.wish==="A"))return say(L);
   L.push("気になっていた「"+WORRY[S.w]+"」の答えを、"+c.who+"の声で先にお聞きください。");
   return say(L).then(function(){return clip(c,c.cap)})}
 var C5={
