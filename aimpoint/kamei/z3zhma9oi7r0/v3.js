@@ -41,6 +41,15 @@ var C2={A:{v:M,s:1217,e:1259,who:"松本さん",cap:"家族でシンガポール
   B:{v:MK,s:372,e:396,who:"向井さん",cap:"前のフランチャイズで最大1,500万円だった売上が、2年1か月で1億2,000万円に"},
   C:{v:M,s:443,e:488,who:"松本さん",cap:"ひとり親方のころ、ケガをしたら収入が止まる怖さ"},
   D:{v:TA,s:933,e:966,who:"田岡さん",cap:"9年迷った僕でも、結果を出せた。やることが全部決まっている"}};
+/* 気になること別の声（12/7 案）：資料ページの「気になること」に、その答えとして流す。同じ動画の同じ所を2回は流さない */
+var CW={money:{v:TA,s:841,e:871,who:"田岡さん",cap:"未経験から始めて、去年の売上が6,500万円。毎年上がって、やることは減っている"},
+  hito:{v:SA,s:621,e:656,who:"悟さん",cap:"神奈川だけでスタッフ25名、事務7名、研修中6名。これから関東に広げる"},
+  jibun:{v:TA,s:935,e:967,who:"田岡さん",cap:"9年迷った僕でも、結果を出せた。やることが全部決まっている"},
+  kazoku:{v:M,s:1132,e:1181,who:"松本さん",cap:"ひとりの頃は家族旅行なんて行けなかった。1年後、家族3人で沖縄へ"}};
+var PLAYED=[];function seen(c){return PLAYED.some(function(p){return p.v===c.v&&c.s<p.e&&p.s<c.e})}
+function cw(at,L){var c=CW[S.w];if(!c||at!==({money:4,hito:3,jibun:2,kazoku:2})[S.w]||seen(c))return say(L);
+  L.push("気になっていた「"+WORRY[S.w]+"」の答えを、"+c.who+"の声で先にお聞きください。");
+  return say(L).then(function(){return clip(c,c.cap)})}
 var C5={
   A1:{v:M,s:1045,e:1088,who:"松本さん",res:"松本さんは、ひとり親方から始めて、任せる仕組みでスタッフが自分よりうまくなりました。今では家族で沖縄、シンガポール、マレーシアにも行っています。"},
   A3:{v:MK,s:466,e:492,who:"向井さん",res:"向井さんは、スタッフに任せて、自分が現場に出るより体も楽になりました。"},
@@ -79,7 +88,7 @@ function choose(q,opts,key){return new Promise(function(res){var w=E("div","opts
 var ytReady=null;
 function ytApi(){if(!ytReady)ytReady=new Promise(function(r){if(window.YT&&YT.Player)return r();window.onYouTubeIframeAPIReady=r;var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)});return ytReady}
 var nClip=0;
-function clip(c,label){return new Promise(function(res){var id="ytc"+(++nClip),box=E("div","clip");
+function clip(c,label){PLAYED.push(c);return new Promise(function(res){var id="ytc"+(++nClip),box=E("div","clip");
   box.appendChild(E("div","who",c.who+"｜"+label));var fr=E("div","fr"),ph=E("div");ph.id=id;fr.appendChild(ph);fr.appendChild(E("div","cover"));
   var pl=E("button","pl");pl.type="button";pl.appendChild(E("span","","▶ "+c.who+"の声を聞く"));fr.appendChild(pl);box.appendChild(fr);feed.appendChild(box);down(box);
   var P=null,T=0,seen={};
@@ -118,7 +127,7 @@ function run(){
   /* ② 信頼獲得 */
   .then(function(){step(2,"同じ想いの先輩");var c=C2[S.a.wish],L=[c.who+"も、あなたと同じところから始めました。"];
     if(S.a.wish==="A")L.push("松本さんは目の前の生活で必死だったところから、家族で沖縄、シンガポール、マレーシアにも行けるようになりました。");
-    return say(L).then(function(){return clip(c,c.cap)})})
+    return say(L).then(function(){return clip(c,c.cap)}).then(function(){return cw(2,[])})})
   /* ③ 続けるための燃料 */
   .then(function(){step(3,"続けるための燃料");
     var L=["想いは、続けないと叶いません。続けるには燃料が要ります。","毎月、手元にどれだけ残れば、その想いを走らせ続けられるか。"];
@@ -126,8 +135,8 @@ function run(){
     return say(L).then(function(){return choose("最初は何人で始めたいですか？",NIN,"人数")}).then(function(v){S.a.ninRaw=v;S.a.nin=v==="0"?"3":v;return S.a.nin})})
   .then(function(k){var L=[];if(S.a.ninRaw==="0")L.push("まだ決めていなければ、スタッフ3人の例でお見せします。");
     L.push(FUEL[k],"スタッフ1人が1年で残す利益は、約112万円。人が増えるほど、あなたが現場を離れても燃料が残ります。");
-    if(S.w==="hito")L.push("気になっていた「スタッフが見つかるか」は、面談であなたの地域の数字を出してお答えします。");
-    return say(L)})
+    if(S.w==="hito"&&!CW.hito)L.push("気になっていた「スタッフが見つかるか」は、面談であなたの地域の数字を出してお答えします。");
+    return cw(3,L)})
   /* ④ 燃料代 */
   .then(function(){step(4,"燃料代");var L=[];
     if(S.w==="money"&&!DASH)L.push("お待たせしました。気になっていた、最初に払うお金の話です。");else L.push("最後に、燃料代の話です。");
@@ -136,13 +145,14 @@ function run(){
       "最初の2か月はロイヤリティがかかりません。この間に1人目を迎える方が多いです。",
       "それでも、一緒に決めた行動をすべて行い記録を出して、2年間の粗利が加盟金に届かなければ、加盟金は全額お返しします。",
       "燃料が切れて、想いが止まることがないようにしています。");
-    return say(L)})
+    return cw(4,L)})
   /* ⑤ 定義付け */
   .then(function(){step(5,"あなたに似た先輩");var key=S.a.wish+S.a.nin,c=C5[key],
       who=S.a.ninRaw==="0"?"まだ人数を決めていないあなたは":NINL[S.a.nin]+"始めたいあなたは";
     var L=["「"+WISHS[S.a.wish]+"」を選んで、"+who+"、同じ道を選んで結果を出している"+c.who+"と似ています。","だから、このやり方がぴったりです。",c.res];
     if(S.w==="jibun")L.push("「自分にできるか」の答えは、"+c.who+"の声にあります。");
     if(S.w==="kazoku")L.push("「家族との生活」がどう変わるかも、"+c.who+"の声で聞いてください。");
+    if(seen(c)){L.push("先ほどお聞きいただいた"+c.who+"の声のとおりです。");return say(L)}
     return say(L).then(function(){return clip(c,"あなたに似た先輩")})})
   /* ⑥ 日にち */
   .then(function(){step(6,"日にちを選ぶ");var c=C5[S.a.wish+S.a.nin];
