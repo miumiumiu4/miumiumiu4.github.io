@@ -171,14 +171,14 @@ seq([
 // 今すぐアクション：面談の日時
 .then(function(){step(3);return seq([
   '最後に、面談の日時を決めましょう。',
-  '面談は<b>Zoomで30分</b>。代表の三浦が、報酬・研修・働き方・独立支援制度のことを、' + (san ? san : 'あなた') + 'に合わせて具体的にお話しします。気になることは、何でも聞いてください。',
+  '面談は<b>Zoomで30分</b>。代表の三浦が、報酬・研修・働き方・独立支援制度のことを、' + (san ? san : 'あなた') + 'に合わせて具体的にお話しします。気になることは、何でも聞いてください。<br>お顔を見ながらお話ししたいので、当日は<b>カメラをオンにして</b>ご参加ください。',
   '下から、ご都合のいい日にちと時間を選んでください。'
 ]);})
 .then(function(){
   var box=document.getElementById('book');box.classList.add('on');
   var note='【採用面談（エアコン専門クリーニングスタッフ・業務委託）】\nきっかけ：'+ans.kikkake+'\n大義名分への共感：'+ans.kyokan+'\nクイズ（成果＝能力×行動）：'+ans.quiz+'\n考え方を教わった経験：'+ans.kyoiku+'\n将来のイメージ：'+ans.shorai+(q.get('src')?'\n応募元：'+q.get('src').slice(0,30):'');
   Booking.mount(box,{type:TYPE,note:note,nick:nm,preview:PREVIEW,onDone:function(){
-    bot('ご予約ありがとうございます！'+(san?san+'と':'')+'お話しできるのを、三浦も楽しみにしています。');}});
+    bot('ご予約ありがとうございます！'+(san?san+'と':'')+'お話しできるのを、三浦も楽しみにしています。<br>当日は<b>カメラをオンにして</b>、Zoomにお入りください。');}});
   setTimeout(function(){box.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});},200);
 });
 })();
