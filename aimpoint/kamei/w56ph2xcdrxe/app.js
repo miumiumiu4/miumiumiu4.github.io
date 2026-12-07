@@ -46,6 +46,13 @@ function track(type,key,val){if(!LOG)return;var now=Date.now(),b=JSON.stringify(
 var $=function(i){return document.getElementById(i)};
 var v=$("v"),ov=$("ov"),play=$("play"),stage=$("stage");
 var LEN={},CAP={},DIRMAP={},S=load();
+/* 12/8 試し（?koe=1 の時だけ）：1問目の答えのあと「答えは896万円」まで流して、計算の説明（d2aの残りとd2b）の代わりに先輩の声25秒→2問目。
+   記録では、1問目に答えた42人のうち2問目まで行ったのは29人（12/5〜12/7）。説明の93秒で離れている */
+var KOE=QS.get("koe")==="1";
+Q.qk={r:"dash",t:"ゼロから始めた先輩は、いま、こうなっています",o:[["次の質問へ進む","q2"]],
+  koe:{v:"mkqBiCNi0JY",s:735,e:759,who:"悟さん・風花さん",cap:"ゼロから始めて3年目。今年は1〜3月だけで売上が約4,000万円（ご本人のお話。同じ結果をお約束するものではありません）"}};
+if(KOE){M.CUT.dash={d2a300:10.2,d2a600:10.2,d2a900:9.8};
+  Q.q1.o=Q.q1.o.map(function(o){return[o[0],o[1].replace("+d2b>q2",">qk"),o[2]]})}
 
 function load(force){if(!force)try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.at&&s.seenR)return s}catch(e){}return{at:"q0",t:0,ans:{},code:{},seen:[],seenR:{dash:[],full:[]},named:{},pct:{dash:0,full:0},chain:[],ci:0,then:"",last:"",route:"dash"}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -93,7 +100,7 @@ function bar(){var r=route(),rem,t=0;
   $("left").textContent=rem>=15?"あと約"+Math.max(1,Math.round(rem/60))+"分":""}
 
 /* ---- 質問のテロップ（画面の動画の上。画面は動かない） ---- */
-function ask(qid){var q=qd(qid);ov.textContent="";var entry=isEntry(qid);ov.className="ov"+(entry?" full":"");ov.dataset.q=qid;
+function ask(qid){if(Q[qid]&&Q[qid].koe)return koeShow(qid);var q=qd(qid);ov.textContent="";var entry=isEntry(qid);ov.className="ov"+(entry?" full":"");ov.dataset.q=qid;
   /* お店のキャラクター（しゃべらない）：入口は hello、最後の面談の質問は guts、ほかの質問は think */
   var hd=document.createElement("div");hd.className="qh";var ci=document.createElement("img");ci.className="chq";ci.alt="";
   ci.src="chara/"+(entry?"hello":qid===M[q.r].end?"guts":"think")+".svg";
@@ -154,6 +161,10 @@ function endClip(){if(!LEN[S.at]||cur!==S.at)return;
   if(!lastInChain()){S.ci++;start(S.chain[S.ci],true);return}          /* 出だし＋本編、②A→②B、③A→③B は質問なしで続けて */
   var nx=S.then;if(ov.hidden||ov.dataset.q!==nx)ask(nx);finish(nx);bar()}
 v.addEventListener("ended",endClip);
+/* ?koe=1 の試しの間だけ：動画が本当に始まったか・再生ボタンで止まったか・何秒で離れたか を記録（最初の動画 d1 の間に28人中17人が何も押さずに離れているため） */
+if(KOE){var VS={};v.addEventListener("playing",function(){if(LEN[S.at]&&!VS[S.at]){VS[S.at]=1;track("見た","動画",S.at+" 始まった")}});
+  new MutationObserver(function(){if(!play.hidden&&LEN[S.at])track("見た","動画",S.at+" 再生ボタンで止まった")}).observe(play,{attributes:true,attributeFilter:["hidden"]});
+  var LEFT=0;addEventListener("pagehide",function(){if(LEFT)return;LEFT=1;track("離れた","動画",S.at+" "+(LEN[S.at]&&cur===S.at?Math.round(v.currentTime)+"秒":""))})}
 v.addEventListener("loadedmetadata",function(){v.playbackRate=RATE;if(LEN[S.at]&&cur===S.at&&S.t&&Math.abs(v.currentTime-S.t)>.5&&S.t<(cutOf(S.at)||v.duration)-.3)v.currentTime=S.t;bar()});
 play.onclick=function(){play.hidden=true;tryPlay()};
 /* ---- 動画の下の操作：−10秒／一時停止・再生／＋10秒／速さ（1倍→1.25倍→1.5倍） ---- */
@@ -241,6 +252,24 @@ function ytOpen(){try{v.pause()}catch(e){}YTON=true;ov.hidden=true;$("tag").hidd
   ytShow();window.scrollTo(0,0)}
 function ytEnd(){var e=E("div","ytend");e.appendChild(E("p","qt","動画は、ここまでです"));var b=E("button","","個別面談の日にちを選ぶ");b.type="button";b.onclick=function(){ytClose();if(BOOK)booking();else ask(S.at)};e.appendChild(b);ytBox.appendChild(e)}
 function ytClose(){YTON=false;clearInterval(YTT);try{YTP&&YTP.destroy&&YTP.destroy()}catch(e){}YTP=null;if(ytBox)ytBox.remove();ytBox=null;var b=document.querySelector(".ytbar");if(b)b.remove();document.body.classList.remove("ytmode");ctlShow()}
+/* 先輩の声（?koe=1 の試し）：画面の中に YouTube の切り抜き、下に「次の質問へ」をいつも出す（聞かずに進んでもよい） */
+var KP=null,KT=0;
+function koeShow(qid){var c=Q[qid].koe;try{v.pause()}catch(e){}ov.hidden=true;$("yomu").hidden=true;capShow(-1);S.at=qid;save();bar();
+  var tg=$("tag");tg.textContent=c.who+"｜"+c.cap;tg.hidden=false;
+  var box=E("div","ytbox koe");var fr=E("div","ytfr");fr.id="kp";box.appendChild(fr);var cover=E("div","ytcover");box.appendChild(cover);
+  box.appendChild(E("p","koeh",Q[qid].t));
+  var big=E("button","ytplay","▶ "+c.who+"の声を聞く（"+(c.e-c.s)+"秒）");big.type="button";box.appendChild(big);stage.appendChild(box);
+  var nb=E("div","ytbar koebar"),go=E("button","main",Q[qid].o[0][0]);go.type="button";nb.appendChild(go);document.body.appendChild(nb);
+  var st={};function done(){clearInterval(KT);try{KP&&KP.destroy&&KP.destroy()}catch(e){}KP=null;box.remove();nb.remove();tg.hidden=true}
+  go.onclick=function(){if(!st.e)track("見た","先輩の声",c.who+" 聞かずに次へ"+(st.s?"（途中）":""));done();choose(qid,0)};
+  big.onclick=function(){big.hidden=true;if(KP&&KP.playVideo)KP.playVideo();setTimeout(function(){if(KP&&KP.getPlayerState&&KP.getPlayerState()!==1)cover.classList.add("tap")},1500)};
+  function mk(){KP=new YT.Player("kp",{host:"https://www.youtube-nocookie.com",videoId:c.v,width:"100%",height:"100%",
+    playerVars:{start:c.s,end:c.e,controls:0,rel:0,disablekb:1,fs:0,modestbranding:1,playsinline:1,iv_load_policy:3,cc_load_policy:0},
+    events:{onReady:function(){try{KP.setVolume(70)}catch(e){}},onStateChange:function(e){if(e.data===1){big.hidden=true;cover.classList.remove("tap");if(!st.s){st.s=1;track("見た","先輩の声",c.who+" "+c.s+"秒〜")}}}}});
+    clearInterval(KT);KT=setInterval(function(){if(!KP||!KP.getCurrentTime)return;if(KP.getPlayerState()===1&&KP.getCurrentTime()>=c.e-.6){KP.pauseVideo();KP.seekTo(c.s,true);
+      if(!st.e){st.e=1;track("見た","先輩の声",c.who+" 最後まで")}big.hidden=false;big.textContent="↺ もう一度聞く";go.classList.add("pulse")}},250)}
+  if(window.YT&&YT.Player)mk();else{window.onYouTubeIframeAPIReady=mk;var sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";document.head.appendChild(sc)}
+  window.scrollTo(0,0)}
 
 /* ---- メールで相談する（日にち選びと同じ場所に出す）。送り先は予約の仕組み。お知らせと受付メールは向こうで ---- */
 function mailForm(){ov.hidden=false;ov.textContent="";ov.className="ov bk";var c=E("div","bkc");ov.appendChild(c);

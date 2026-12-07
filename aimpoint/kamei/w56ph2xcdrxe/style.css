@@ -93,3 +93,8 @@ header .left{white-space:nowrap;font-size:16px}
 body.ytmode main{padding-bottom:140px}
 body.ytmode #cap,body.ytmode #past,body.ytmode #tag{display:none!important}
 @media(max-width:340px){.ov .qt{font-size:18px}.ov .line{font-size:14px}.ov.full .chq{width:56px;height:56px}.ov button{min-height:48px;font-size:17px}header .cs{padding:0 8px;font-size:13px}}
+/* 12/8 先輩の声の試し（?koe=1） */
+.ytbox.koe{flex-direction:column;gap:12px;padding:0 0 8px}
+.ytbox.koe .koeh{position:absolute;top:14px;left:16px;right:16px;margin:0;color:#fff;font-size:19px;font-weight:800;line-height:1.5;z-index:3}
+.koebar .main.pulse{animation:kp 1.2s ease-in-out infinite}
+@keyframes kp{50%{transform:scale(1.03)}}
