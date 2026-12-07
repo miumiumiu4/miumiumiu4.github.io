@@ -132,9 +132,9 @@ clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 
 <footer><small>© 2026 ありがとうグループ</small></footer>
 </div>
 <script>
-// 聞いた記録と「今日の質問」への返事を {{LOG_URL}} へ送る（面談前の専用音声・_mendan_audio.gs）
+// 聞いた記録と「今日の質問」への返事を https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IPE8F-il1kbgsmfKBSDFtWyEzjb0l857Zf0l73c/exec へ送る（面談前の専用音声・_mendan_audio.gs）
 (function(){
-var URL='{{LOG_URL}}',P='suzuki-1216',DAY=9,a=document.getElementById('a');
+var URL='https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IPE8F-il1kbgsmfKBSDFtWyEzjb0l857Zf0l73c/exec',P='suzuki-1216',DAY=9,a=document.getElementById('a');
 function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 var qs=location.search;if(/[?&]staff=1/.test(qs))put('kamei_staff','1');if(/[?&]staff=0/.test(qs))put('kamei_staff','');var staff=get('kamei_staff')==='1';

@@ -3,7 +3,7 @@
 KEY は推測できない12文字。台本は /mnt/project-files/kamei-follow/mendan/<人>_audio/ と、さとぴーのGoogleドキュメント。
 LOG_URL は _mendan_audio.gs をウェブアプリにしたURL（聞いた記録と「今日の質問」の返事を受け取り、質問が来たらさとぴーにメールで知らせる）。"""
 from pathlib import Path
-LOG_URL = "{{LOG_URL}}"   # ウィルが _mendan_audio.gs をデプロイしたら、ここに入れて作り直す
+LOG_URL = "https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IPE8F-il1kbgsmfKBSDFtWyEzjb0l857Zf0l73c/exec"   # ウィルが _mendan_audio.gs をデプロイしたら、ここに入れて作り直す
 PEOPLE = {
  "suzuki-1216": {"name": "鈴木", "meet": "12月16日（水）16:30〜17:30", "days": [
   ("w5ti1auq3gez", "面談まであと8日", "人は、頑張る社長より、渡す社長に集まる", "鈴木さんのお店の求人の文。いちばん上の一行に、何を書けば「この人の下で働きたい」と思ってもらえるのか。"),
