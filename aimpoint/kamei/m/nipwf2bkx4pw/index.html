@@ -115,7 +115,7 @@ clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 
     <input class="bar" id="bar" type="range" min="0" max="1000" value="0" aria-label="再生位置">
     <div class="row"><span class="time" id="time">0:00 / -:--</span><button class="rate" id="rate" aria-label="再生速度">速度切替<b id="rv">1×</b></button></div>
   </div>
-  <audio id="a" preload="metadata" src="../mp3/nipwf2bkx4pw.mp3?v=1"></audio>
+  <audio id="a" preload="metadata" src="../mp3/nipwf2bkx4pw.mp3?v=3"></audio>
   <section class="qbox" aria-label="今日の質問">
     <h2>今日の質問</h2>
     <p class="q">1月に1人目を迎えるなら、いつまでに、何を始めればいいのか。</p>
@@ -165,7 +165,7 @@ bar=document.getElementById('bar'),time=document.getElementById('time'),rate=doc
 var SIDE=16,GAP=9,bars=[],rest=[6,8,10,7,12,16,10,20,14,24,18,12,22,14,9,6];
 for(var i=0;i<SIDE*2+GAP;i++){var e=document.createElement('i');var k=i<SIDE?SIDE-1-i:i-SIDE-GAP;
  if(i>=SIDE&&i<SIDE+GAP){e.style.visibility='hidden'}else{bars.push({el:e,k:k});e.style.height=rest[k]+'px'}wave.appendChild(e)}
-var lv=null;fetch('../mp3/nipwf2bkx4pw.json?v=2').then(function(r){return r.ok?r.json():null}).then(function(j){lv=j}).catch(function(){});
+var lv=null;fetch('../mp3/nipwf2bkx4pw.json?v=3').then(function(r){return r.ok?r.json():null}).then(function(j){lv=j}).catch(function(){});
 function level(t){if(!lv||t<0)return 0;var i=Math.floor(t/lv.step);return i<lv.v.length?lv.v[i]:0}
 var raf=0;function tick(){var t=a.currentTime;bars.forEach(function(b){var v=level(t-b.k*0.06);var amp=1-b.k*0.03;b.el.style.height=(4+Math.max(0,v-22)/77*62*amp)+"px"});if(!a.paused)raf=requestAnimationFrame(tick)}
 function still(){cancelAnimationFrame(raf);bars.forEach(function(b){b.el.style.height=rest[b.k]+'px'})}
