@@ -46,6 +46,8 @@ var CW={money:{v:TA,s:841,e:871,who:"田岡さん",cap:"未経験から始めて
   hito:{v:SA,s:621,e:656,who:"悟さん",cap:"神奈川だけでスタッフ25名、事務7名、研修中6名。これから関東に広げる"},
   jibun:{v:TA,s:935,e:967,who:"田岡さん",cap:"9年迷った僕でも、結果を出せた。やることが全部決まっている"},
   kazoku:{v:M,s:1132,e:1181,who:"松本さん",cap:"ひとりの頃は家族旅行なんて行けなかった。1年後、家族3人で沖縄へ"}};
+/* 日にちの直前の声（12/7 案）：松本さんが三浦の実績を見て、締め切り1時間前に申し込んだ話 */
+var C6={v:M,s:569,e:599,who:"松本さん",cap:"ゼロから3年で最高月商1,700万円の実績を見て「この人や」。締め切り1時間前に、すぐ申し込んだ"};
 var PLAYED=[];function seen(c){return PLAYED.some(function(p){return p.v===c.v&&c.s<p.e&&p.s<c.e})}
 function cw(at,L){var c=CW[S.w];if(!c||at!==({money:4,hito:3,jibun:2,kazoku:2})[S.w]||seen(c)||(S.w==="kazoku"&&S.a.wish==="A"))return say(L);
   L.push("気になっていた「"+WORRY[S.w]+"」の答えを、"+c.who+"の声で先にお聞きください。");
@@ -88,7 +90,7 @@ function choose(q,opts,key){return new Promise(function(res){var w=E("div","opts
 var ytReady=null;
 function ytApi(){if(!ytReady)ytReady=new Promise(function(r){if(window.YT&&YT.Player)return r();window.onYouTubeIframeAPIReady=r;var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)});return ytReady}
 var nClip=0;
-function clip(c,label){PLAYED.push(c);return new Promise(function(res){var id="ytc"+(++nClip),box=E("div","clip");
+function clip(c,label,go){PLAYED.push(c);return new Promise(function(res){var id="ytc"+(++nClip),box=E("div","clip");
   box.appendChild(E("div","who",c.who+"｜"+label));var fr=E("div","fr"),ph=E("div");ph.id=id;fr.appendChild(ph);fr.appendChild(E("div","cover"));
   var pl=E("button","pl");pl.type="button";pl.appendChild(E("span","","▶ "+c.who+"の声を聞く"));fr.appendChild(pl);box.appendChild(fr);feed.appendChild(box);down(box);
   var P=null,T=0,seen={};
@@ -99,6 +101,7 @@ function clip(c,label){PLAYED.push(c);return new Promise(function(res){var id="y
       if(P.getPlayerState&&P.getPlayerState()===1&&t>=c.e-.6){P.pauseVideo();P.seekTo(c.s,true);if(!seen.e){seen.e=1;track("見た","先輩の声",c.who+" 最後まで")}
         pl.hidden=false;pl.firstChild.textContent="↺ もう一度聞く"}},250)});
   pl.onclick=function(){if(P&&P.playVideo){P.playVideo();setTimeout(function(){if(P.getPlayerState&&P.getPlayerState()!==1)pl.hidden=true},1500)}};
+  if(go)return res();/* 日にちの直前：「続きへ」を挟まず、すぐ日にちのボタンを出す */
   choose(null,[["聞き終わったら、続きへ",null,"",1]],"先輩の声のあと").then(function(){try{P&&P.pauseVideo&&P.pauseVideo()}catch(e){}res()})})}
 
 /* ---- 流れ ---- */
@@ -156,7 +159,8 @@ function run(){
     return say(L).then(function(){return clip(c,"あなたに似た先輩")})})
   /* ⑥ 日にち */
   .then(function(){step(6,"日にちを選ぶ");var c=C5[S.a.wish+S.a.nin];
-    return say([c.who+"が歩いた道を、あなたの地域と人数で、60分で一緒に地図にします。","いつ1人目を迎えて、何月に燃料代を払い終わり、月いくら残るか。その場で出します。"])})
+    return say([c.who+"が歩いた道を、あなたの地域と人数で、60分で一緒に地図にします。","いつ1人目を迎えて、何月に燃料代を払い終わり、月いくら残るか。その場で出します。"])
+      .then(function(){if(seen(C6))return;return say(["松本さんも、最初はメール1通を見ただけでした。そこから一歩を踏み出したときの30秒です。"]).then(function(){return clip(C6,C6.cap,1)})})})
   .then(function(){var w=E("div","opts"),b=E("button","main","自分の地図を作る日を選ぶ");b.type="button";
     b.onclick=function(){track("押した","日にち","自分の地図を作る日を選ぶ");w.remove();me("自分の地図を作る日を選ぶ");booking()};
     w.appendChild(b);w.appendChild(E("p","note","ご都合が合わない場合は、ご希望日時を12月16日以降でいただけますと幸いです。"));feed.appendChild(w);down(w)});
