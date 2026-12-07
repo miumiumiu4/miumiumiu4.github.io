@@ -98,3 +98,4 @@ body.ytmode #cap,body.ytmode #past,body.ytmode #tag{display:none!important}
 .ytbox.koe .koeh{position:absolute;top:14px;left:16px;right:16px;margin:0;color:#fff;font-size:19px;font-weight:800;line-height:1.5;z-index:3}
 .koebar .main.pulse{animation:kp 1.2s ease-in-out infinite}
 @keyframes kp{50%{transform:scale(1.03)}}
+body.koemode main{padding-bottom:110px}

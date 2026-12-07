@@ -258,9 +258,9 @@ function koeShow(qid){var c=Q[qid].koe;try{v.pause()}catch(e){}ov.hidden=true;$(
   var tg=$("tag");tg.textContent=c.who+"｜"+c.cap;tg.hidden=false;
   var box=E("div","ytbox koe");var fr=E("div","ytfr");fr.id="kp";box.appendChild(fr);var cover=E("div","ytcover");box.appendChild(cover);
   box.appendChild(E("p","koeh",Q[qid].t));
-  var big=E("button","ytplay","▶ "+c.who+"の声を聞く（"+(c.e-c.s)+"秒）");big.type="button";box.appendChild(big);stage.appendChild(box);
+  var big=E("button","ytplay","▶ "+c.who+"の声を聞く（"+(c.e-c.s)+"秒）");big.type="button";box.appendChild(big);stage.appendChild(box);document.body.classList.add("koemode");
   var nb=E("div","ytbar koebar"),go=E("button","main",Q[qid].o[0][0]);go.type="button";nb.appendChild(go);document.body.appendChild(nb);
-  var st={};function done(){clearInterval(KT);try{KP&&KP.destroy&&KP.destroy()}catch(e){}KP=null;box.remove();nb.remove();tg.hidden=true}
+  var st={};function done(){clearInterval(KT);try{KP&&KP.destroy&&KP.destroy()}catch(e){}KP=null;box.remove();nb.remove();tg.hidden=true;document.body.classList.remove("koemode")}
   go.onclick=function(){if(!st.e)track("見た","先輩の声",c.who+" 聞かずに次へ"+(st.s?"（途中）":""));done();choose(qid,0)};
   big.onclick=function(){big.hidden=true;if(KP&&KP.playVideo)KP.playVideo();setTimeout(function(){if(KP&&KP.getPlayerState&&KP.getPlayerState()!==1)cover.classList.add("tap")},1500)};
   function mk(){KP=new YT.Player("kp",{host:"https://www.youtube-nocookie.com",videoId:c.v,width:"100%",height:"100%",
