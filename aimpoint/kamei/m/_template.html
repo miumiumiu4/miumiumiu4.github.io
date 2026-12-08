@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>{{NAME}}さんへ 毎朝3分 {{N}}日目「{{TITLE}}」｜ありがとうグループ</title>
+<title>{{NAME}}さんへ {{SUB}} {{N}}日目「{{TITLE}}」｜ありがとうグループ</title>
 <style>
 :root{--bg:#02060f;--blue:#2fb8ff;--blue2:#0a6cff;--glow:rgba(47,184,255,.55);--text:#f2f8ff;--muted:#a9c3de;--line:rgba(47,184,255,.45)}
 *{box-sizing:border-box}
@@ -102,9 +102,9 @@ clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 
 </head>
 <body>
 <div class="wrap">
-<header><div class="grp">ありがとうグループ</div><div class="course">{{NAME}}さんへ<br>面談の日まで、毎朝3分の音声</div></header>
+<header><div class="grp">ありがとうグループ</div><div class="course">{{NAME}}さんへ<br>面談の日まで、{{SUB}}の音声</div></header>
 <main>
-  <div class="day">DAY {{NN}}<span>朝の3分</span></div>
+  <div class="day">DAY {{NN}}<span>{{SPAN}}</span></div>
   <div class="cd">{{CD}}</div>
   <h1>{{TITLE}}</h1>
   <div class="panel" id="panel">
