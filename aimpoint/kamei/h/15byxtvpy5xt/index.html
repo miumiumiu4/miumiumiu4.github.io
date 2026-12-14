@@ -101,7 +101,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 26px}
     <h3>全七回</h3>
     <ol><li class="now"><span class="n">一日目</span><span class="t">マーケティングって、そもそも何？</span><span class="s">今日</span></li><li class="future" data-d="2026-12-16"><span class="n">二日目</span><span class="t">『知っている』には2種類ある</span><span class="s">12月16日に届きます<svg class="lock" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#b8432f"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#b8432f" stroke-width="1.6"/></svg></span></li><li class="future" data-d="2026-12-17"><span class="n">三日目</span><span class="t">何のために、この仕事をするのか</span><span class="s">12月17日に届きます<svg class="lock" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#b8432f"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#b8432f" stroke-width="1.6"/></svg></span></li><li class="future" data-d="2026-12-18"><span class="n">四日目</span><span class="t">選ばれる理由は、自分の中にある</span><span class="s">12月18日に届きます<svg class="lock" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#b8432f"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#b8432f" stroke-width="1.6"/></svg></span></li><li class="future" data-d="2026-12-19"><span class="n">五日目</span><span class="t">お客さんの気持ちから考える</span><span class="s">12月19日に届きます<svg class="lock" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#b8432f"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#b8432f" stroke-width="1.6"/></svg></span></li><li class="future" data-d="2026-12-20"><span class="n">六日目</span><span class="t">信頼は、人柄と専門性のかけ算</span><span class="s">12月20日に届きます<svg class="lock" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#b8432f"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#b8432f" stroke-width="1.6"/></svg></span></li><li class="future" data-d="2026-12-21"><span class="n">七日目</span><span class="t">決まった時期に、決まった量</span><span class="s">12月21日に届きます<svg class="lock" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#b8432f"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#b8432f" stroke-width="1.6"/></svg></span></li></ol>
   </section>
-  <div class="note">※こちらの音声は、弘一さんのためにお作りしたものです。録音・転載・第三者への共有や、SNS等への公開はご遠慮ください。</div>
+  <div class="note">※こちらの音声は、弘一さんのためにお作りしたものです。録音・転載・第三者への共有や、SNS等への公開はご遠慮ください。クイズのあとの質問のお答えは、三浦と制作の担当だけが拝見し、伝え方を合わせるために使います。</div>
   <span class="deco" aria-hidden="true"></span>
 </main>
 <footer>© 2026 ありがとうグループ</footer>
@@ -143,15 +143,19 @@ function ask(){cnt.textContent='第'+KAN[i]+'問／全三問';var q=Q[i];say(q.q
     n.onclick=function(){n.remove();i++;if(i<Q.length){ask()}else{say(score===Q.length?'全問正解！弘一さん、すごいね。':'3問中'+score+'問正解！もう一回聞くと、きっと全部わかるよ。');setTimeout(prof,700)}};
     log.appendChild(n);n.scrollIntoView({behavior:'smooth',block:'end'})},450)};
   box.appendChild(b)});log.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'end'})}
-var P=[{"id": "q01", "axis": "C", "q": "現場で急に、エアコンから水がもれてきたよ。最初に頭に浮かぶのはどれ？", "c": [["まず手を動かして止めよう", "G"], ["お客さん、不安だろうな", "H"], ["原因はどこだ？順番に確かめよう", "T"]]}, {"id": "q02", "axis": "R", "q": "新しいやり方を会社に入れたいとき、どうする？", "c": [["自分が先頭に立って、すぐ始める", "A"], ["みんなの意見と決まりを確かめてから進める", "C"], ["ひとりでじっくり考えて、納得してから動く", "W"]]}],EP='https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYLul5zWF1WVB2gvu3EbNVSen6qQmT5k90yl8jKoN/exec',pi=0;
-function send(q,j){try{var d={series:'次の一手から始まる朝',page:'15byxtvpy5xt',who:'弘一',name:'弘一',day:'1',qid:q.id,axis:q.axis,choice:String(j+1),text:q.c[j][0],tag:q.c[j][1]};
- if(EP.indexOf('http')===0){fetch(EP,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)})}
- try{localStorage.setItem('ans_15byxtvpy5xt_'+q.id,String(j+1))}catch(e){}}catch(e){}}
-function prof(){pi=0;if(!P.length){fin();return}cnt.textContent='弘一さんのこと';say('さいごに、弘一さんのことを'+(P.length===1?'1つ':'2つ')+'だけ教えて！正解はないから、いちばん近いものをえらんでね。');setTimeout(pask,600)}
+var P=[{"id": "q01", "q": "はじめてのお客さんの家に着いたとき、最初に気になるのはどれ？", "c": [["汚れ具合と段取りを、まず見て確かめたい"], ["さあ、どこから手をつけようか"], ["どんな人かな、どんな気持ちでいるかな"]]}, {"id": "q02", "q": "家族や仲間と、次の休みの行き先を決めるとき、どうすることが多い？", "c": [["みんなの希望を聞いて、合う所にまとめる"], ["行きたい所は心の中で決めておいて、まず様子を見る"], ["行きたい所を自分から言って、決めていく"]]}],EP='https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYLul5zWF1WVB2gvu3EbNVSen6qQmT5k90yl8jKoN/exec',pi=0;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+var UID=ls('hj_uid');if(!UID){UID=String(Math.random()).slice(2,14);ls('hj_uid',UID)}
+function post(q,n){var d={series:'次の一手から始まる朝',page:'15byxtvpy5xt',who:'弘一',name:'弘一',day:'1',qid:q.id,choice:String(n),text:q.c[n-1][0],uid:UID};
+ try{fetch(EP,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(){ls('ps_弘一_'+q.id,String(n))}).catch(function(){})}catch(e){}}
+function send(q,j){ls('pa_弘一_'+q.id,String(j+1));if(EP.indexOf('http')===0)post(q,j+1)}
+function resend(){if(EP.indexOf('http')!==0)return;P0.forEach(function(q){var n=+ls('pa_弘一_'+q.id);if(n>=1&&n<=3&&ls('ps_弘一_'+q.id)!==String(n))post(q,n)})}
+var P0=P;window.addEventListener('online',resend);resend();
+function prof(){pi=0;P=P0.filter(function(q){return !ls('pa_弘一_'+q.id)});if(!P.length||ls('hj_done_弘一')){fin();return}cnt.textContent='弘一さんのこと';say('さいごに、弘一さんのことを'+(P.length===1?'1つ':'2つ')+'だけ教えて！');setTimeout(function(){say('答えは三浦さんにとどけて、弘一さんに合う話し方を考えるのに使うよ。正解はないから、いちばん近いものをえらんでね。');setTimeout(pask,700)},700)}
 function pask(){var q=P[pi];say(q.q);var box=document.createElement('div');box.className='ch';
  q.c.forEach(function(c,j){var b=document.createElement('button');b.type='button';b.innerHTML='<i>'+'ABC'[j]+'</i><span></span>';b.querySelector('span').textContent=c[0];
   b.onclick=function(){box.querySelectorAll('button').forEach(function(x){x.disabled=true});b.classList.add('sel');send(q,j);
-   setTimeout(function(){say(['なるほど、そうなんだね！','教えてくれて、ありがとう！','わかった、おぼえておくね！'][pi%3],'ok');pi++;if(pi<P.length){setTimeout(pask,700)}else{setTimeout(fin,700)}},400)};
+   setTimeout(function(){say(['なるほど、そうなんだね！','教えてくれて、ありがとう！','わかった、三浦さんにつたえておくね！'][pi%3],'ok');pi++;if(pi<P.length){setTimeout(pask,700)}else{setTimeout(fin,700)}},400)};
   box.appendChild(b)});log.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'end'})}
 function fin(){cnt.textContent='おしまい';say('弘一さん、ありがとう！あしたもいっしょに聞こうね。')}
 function start(){log.innerHTML='';i=0;score=0;say('弘一さん、おはようございまーす！大和です。今日のお話、おぼえてるかな？3問だけ、いっしょに答え合わせしよう！');setTimeout(ask,600)}

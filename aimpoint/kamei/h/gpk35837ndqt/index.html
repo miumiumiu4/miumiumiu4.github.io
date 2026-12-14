@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>弘一さんへ はじめの14問｜ありがとうグループ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3ecdf;--paper2:#ebe2d0;--ink:#2b2622;--muted:#6f655a;--shu:#b8432f;--shu2:#9d3423;--gold:#b89a5e;--line:rgba(184,154,94,.55)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;-webkit-font-smoothing:antialiased}
+body{background:var(--paper) radial-gradient(rgba(120,100,70,.05) 1px,transparent 1.2px) 0 0/5px 5px;}
+.wrap{max-width:520px;margin:0 auto;min-height:100vh;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0));box-shadow:0 0 0 1px rgba(184,154,94,.25)}
+/* ファーストビュー */
+.hero{position:relative;aspect-ratio:4/4.3;overflow:hidden;background:#d9cfbd url('../img/kyoto.jpg') center top/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:22%;background:linear-gradient(180deg,rgba(243,236,223,0),var(--paper))}
+.hero .grp{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.2em;color:#4a3f34;z-index:2}
+.hero .grp span{background:rgba(243,236,223,.75);padding:3px 12px;border-radius:2px}
+.hero .to{position:absolute;top:44px;left:16px;writing-mode:vertical-rl;font-size:15px;font-weight:700;letter-spacing:.18em;color:#3a3029;background:rgba(243,236,223,.7);padding:10px 5px;border:1px solid var(--line);z-index:2}
+.hero h1{position:absolute;top:40px;right:14px;margin:0;writing-mode:vertical-rl;font-size:clamp(30px,9.4vw,44px);font-weight:800;line-height:1.25;letter-spacing:.12em;color:#221c18;text-shadow:0 0 10px rgba(250,245,235,.95),0 0 3px rgba(250,245,235,.95);z-index:2}
+.hero h1 em{font-style:normal;color:var(--shu)}
+main{padding:0 20px 28px}
+.day{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:-6px 0 6px;font-size:15px;color:var(--muted);position:relative;z-index:3}
+.day b{color:var(--shu);font-size:22px;font-weight:800;letter-spacing:.1em}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:6px 0 10px}
+h2.title{margin:0 0 14px;text-align:center;font-size:22px;line-height:1.55;font-weight:800}
+/* 再生 */
+.player{padding:8px 0 4px}
+.play{display:block;margin:0 auto 14px;width:92px;height:92px;border-radius:50%;border:0;cursor:pointer;background:var(--shu);box-shadow:0 0 0 4px var(--paper),0 0 0 6px var(--shu),0 6px 16px rgba(120,40,20,.25);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.play:active{transform:scale(.97)}
+.play svg{width:38px;height:38px;fill:#fff8ee}
+.bar{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--shu) var(--p,0%),#d6ccbb var(--p,0%));outline:none;margin:6px 0 10px}
+.bar::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--shu);border:2px solid var(--paper)}
+.bar::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--shu);border:2px solid var(--paper)}
+.row{display:flex;justify-content:space-between;align-items:center}
+.time{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rate{font:inherit;font-size:14px;color:var(--shu);background:transparent;border:1px solid var(--shu);border-radius:999px;padding:5px 14px;cursor:pointer}
+.quizbtn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;margin:20px 0 6px;padding:14px;font:inherit;font-size:17px;font-weight:800;color:var(--shu);background:rgba(255,250,242,.6);border:1.5px solid var(--shu);border-radius:999px;cursor:pointer;letter-spacing:.06em}
+/* 一覧 */
+.list h3{display:flex;align-items:center;gap:12px;margin:26px 0 8px;font-size:18px;font-weight:800;letter-spacing:.2em}
+.list h3::before,.list h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.list ol{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:3.6em 1fr auto;align-items:center;gap:8px;padding:12px 4px;border-bottom:1px solid rgba(184,154,94,.35);font-size:15px;line-height:1.5}
+.list li .n{color:var(--muted);font-size:14px;letter-spacing:.05em}
+.list li .t{font-weight:700}
+.list li .s{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right}
+.list li a{color:inherit;text-decoration:none;display:contents}
+.list li.past .s{color:var(--shu);font-weight:700}
+.list li.now{background:rgba(184,67,47,.09)}
+.list li.now .n,.list li.now .s{color:var(--shu);font-weight:700}
+.list li.future .t{color:#8b8075}
+.lock{display:inline-block;width:11px;height:13px;vertical-align:-1px;margin-left:4px}
+.note{margin:24px 0 0;padding:12px 14px;border:1px solid var(--line);font-size:12px;line-height:1.8;color:var(--muted);background:rgba(255,250,242,.5)}
+footer{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 26px}
+.deco{display:block;width:100%;height:40px;margin-top:16px;background:repeating-radial-gradient(ellipse at 50% 120%,transparent 0 7px,rgba(184,154,94,.35) 7px 8px);opacity:.7}
+/* クイズ */
+.qz{position:fixed;inset:0;z-index:20;background:var(--paper);display:none;overflow-y:auto}
+.qz.on{display:block}
+.qz .in{max-width:520px;margin:0 auto;padding:14px 18px 40px}
+.qz .top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0 10px}
+.qz .back{font:inherit;font-size:15px;color:var(--muted);background:none;border:0;cursor:pointer;padding:6px 2px}
+.qz .cnt{font-size:16px;font-weight:800;letter-spacing:.15em}
+.qz .sp{width:56px}
+.msg{display:flex;gap:10px;align-items:flex-start;margin:18px 0;animation:up .35s ease both}
+.msg .ic{flex:0 0 46px;height:46px;border-radius:50%;background:var(--shu);color:#fff8ee;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--gold)}
+.msg .bb{position:relative;flex:1;padding:12px 14px;background:#fffaf1;border:1px solid var(--line);border-radius:4px 14px 14px 14px;font-size:16px;line-height:1.75}
+.msg.ok .bb{background:#fbe9e2;border-color:rgba(184,67,47,.4)}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bb{flex:0 1 auto;background:var(--shu);color:#fff8ee;border:0;border-radius:14px 4px 14px 14px}
+.ch{display:grid;gap:10px;margin:8px 0 0 56px}
+.ch button{display:flex;gap:12px;align-items:center;text-align:left;font:inherit;font-size:16px;color:var(--ink);padding:12px 14px;background:rgba(255,250,242,.8);border:1px solid var(--line);border-radius:6px;cursor:pointer;line-height:1.5}
+.ch button i{flex:0 0 26px;height:26px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13px;color:var(--muted)}
+.ch button.sel{background:var(--shu);border-color:var(--shu);color:#fff8ee}
+.ch button.sel i{border-color:#fff8ee;color:#fff8ee}
+.ch button:disabled{cursor:default}
+.next{display:block;margin:14px 0 0 auto;font:inherit;font-size:16px;font-weight:800;color:#fff8ee;background:var(--shu);border:0;border-radius:999px;padding:11px 26px;cursor:pointer}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+<style>
+.lead{margin:0 0 6px;font-size:16px;line-height:1.9}
+.lead b{color:var(--shu)}
+.pts{list-style:none;margin:14px 0 4px;padding:0;font-size:15px;line-height:1.8}
+.pts li{padding:8px 0 8px 1.6em;border-bottom:1px solid rgba(184,154,94,.35);position:relative}
+.pts li::before{content:"一";position:absolute;left:0;color:var(--shu);font-weight:800}
+.pts li:nth-child(2)::before{content:"二"}.pts li:nth-child(3)::before{content:"三"}
+.nm{display:block;margin:18px 0 0;font-size:14px;color:var(--muted)}
+.nm input{display:block;width:100%;margin-top:6px;padding:13px 14px;font:inherit;font-size:17px;color:var(--ink);background:#fffaf1;border:1px solid var(--gold);border-radius:6px}
+.nm .why{display:block;margin-top:6px;font-size:12px;line-height:1.7}
+.err{min-height:1.4em;margin:6px 0 0;font-size:13px;color:var(--shu)}
+.prog{height:4px;background:#d6ccbb;border-radius:2px;margin:10px 0 0;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--shu);transition:width .3s}
+.undo{display:block;margin:12px 0 0 56px;font:inherit;font-size:13px;color:var(--muted);background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="hero" aria-label="見出し">
+  <div class="grp"><span>ありがとうグループ</span></div>
+  <div class="to">弘一さんへ</div>
+  <h1>次の一手から<br>始まる朝</h1>
+</section>
+<main>
+  <div class="day"><b>はじめの十四問</b></div>
+  <div class="rule"></div>
+  <h2 class="title">あなたに合う伝え方で、<br>毎朝の音声をお届けするために</h2>
+  <p class="lead">人によって、すっと入る説明のしかたは違います。<b>ふだんのあなた</b>を少しだけ教えてください。大和くんが、14個の質問をします。お答えは三浦に届き、あなたに合う話し方を考えるために使います。</p>
+  <ul class="pts">
+    <li>3つの中から、いちばん近いものを選ぶだけです</li>
+    <li>正解も、良い悪いもありません。考えこまずに直感で</li>
+    <li>3分ほどで終わります。途中でやめても、続きから始められます</li>
+  </ul>
+  
+  <p class="err" id="err" role="alert"></p>
+  <button class="quizbtn" id="qopen" type="button">質問をはじめる　›</button>
+  <div class="note">※お答えは、音声をお作りする三浦と制作の担当だけが拝見し、あなたに合う伝え方を考えるために使います。ほかの加盟店さんに見えることはありません。</div>
+  <span class="deco" aria-hidden="true"></span>
+</main>
+<footer>© 2026 ありがとうグループ</footer>
+</div>
+
+<section class="qz" id="qz" aria-label="はじめの14問">
+  <div class="in">
+    <div class="top"><button class="back" id="qclose" type="button">‹ 戻る</button><div class="cnt" id="qcnt"></div><span class="sp"></span></div>
+    <div class="prog"><i id="pg"></i></div>
+    <div id="log"></div>
+  </div>
+</section>
+
+<script>
+(function(){
+var P=[{"id": "q01", "q": "はじめてのお客さんの家に着いたとき、最初に気になるのはどれ？", "c": [["汚れ具合と段取りを、まず見て確かめたい"], ["さあ、どこから手をつけようか"], ["どんな人かな、どんな気持ちでいるかな"]]}, {"id": "q02", "q": "家族や仲間と、次の休みの行き先を決めるとき、どうすることが多い？", "c": [["みんなの希望を聞いて、合う所にまとめる"], ["行きたい所は心の中で決めておいて、まず様子を見る"], ["行きたい所を自分から言って、決めていく"]]}, {"id": "q03", "q": "もしお客さんから、きびしいことを言われたら。その瞬間、心の中でまず起きるのはどれ？", "c": [["何があったのか、まず事実を知りたい"], ["胸にずしんとくる。気持ちが大きく動く"], ["だいじょうぶ、なんとかなる"]]}, {"id": "q04", "q": "休みの日、いちばん元気がもどるのはどれ？", "c": [["気の合う人と会って、話をする"], ["ひとりで、気になることを調べたり考えたりする"], ["体を動かして、すっきりする"]]}, {"id": "q05", "q": "話し合いで意見が分かれたとき、どうすることが多い？", "c": [["自分の考えを、はっきり言って引っぱる"], ["決まりや筋に合うのはどちらか、確かめてまとめる"], ["いったん聞く側にまわって、自分の中で考える"]]}, {"id": "q06", "q": "予定どおりに進まなかった日の夜は、どれに近い？", "c": [["くやしさやモヤモヤを、だれかに話したくなる"], ["あしたはあした、と気持ちが切りかわる"], ["どこでずれたか、頭の中で順番に並べなおす"]]}, {"id": "q07", "q": "新しい道具を買うか迷ったとき、決め手になりやすいのはどれ？", "c": [["さわってみて、しっくりくるか"], ["使った人が喜んでいるか、すすめてくれるか"], ["性能や値段をくらべて、納得できるか"]]}, {"id": "q08", "q": "ほしいものがあるとき、どうする？", "c": [["急がず、自分のタイミングが来るまで待つ"], ["すぐ自分から取りにいく"], ["やるべきことをきちんとやって、手に入れる"]]}, {"id": "q09", "q": "いっしょに働く人がミスをしたとき、最初に心に浮かぶのはどれ？", "c": [["まあ、だれにでもあるよ"], ["えっ、と気持ちが動く。本人がどう思っているか聞きたい"], ["どこで、なぜ起きたんだろう"]]}, {"id": "q10", "q": "何かを決めるとき、最後の決め手になるのはどれ？", "c": [["調べてみて、筋が通っているか"], ["これだ、という体の手ごたえ"], ["かかわる人が喜んでくれるか"]]}, {"id": "q11", "q": "はじめての人が集まる場所に行ったとき、どうすることが多い？", "c": [["まわりを見て、自分にできる役割をさがす"], ["少しはなれて、ようすを見ている"], ["自分から声をかけて、場を動かす"]]}, {"id": "q12", "q": "大事な話し合いの前の日は、どれに近い？", "c": [["話す順番や資料を、頭の中で確かめている"], ["いい結果を思いうかべている"], ["気持ちが高ぶって、だれかに話したくなる"]]}, {"id": "q13", "q": "うまくいった仕事をふり返るとき、いちばんうれしいのはどれ？", "c": [["お客さんや仲間が喜んでくれたこと"], ["ねらいどおりに、うまく組み立てられたこと"], ["自分の力でやりきった、という手ごたえ"]]}, {"id": "q14", "q": "仕事がうまく進むのは、どんなとき？", "c": [["自分でどんどん決めて、進めているとき"], ["ひとりで集中できる時間が、たっぷりあるとき"], ["役割と約束がはっきりしていて、それにこたえているとき"]]}],EP='https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYLul5zWF1WVB2gvu3EbNVSen6qQmT5k90yl8jKoN/exec',WHO='弘一',KEY='gpk35837ndqt',SER='次の一手から始まる朝';
+var $=function(i){return document.getElementById(i)};
+var qz=$('qz'),log=$('log'),cnt=$('qcnt'),pg=$('pg'),err=$('err'),nm=$('nm'),qopen=$('qopen');
+var KAN=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四'];
+var SK='hj_'+KEY,st={name:'',a:{},sent:{},uid:''};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+try{var s=JSON.parse(ls(SK)||'null');if(s&&s.a){st=s;st.sent=st.sent||{}}}catch(e){}
+if(!st.uid){var u='';try{var r=new Uint8Array(9);crypto.getRandomValues(r);for(var k=0;k<9;k++)u+=('0'+r[k].toString(16)).slice(-2)}catch(e){u=String(Math.random()).slice(2,14)}st.uid=u}
+if(nm&&st.name)nm.value=st.name;
+function save(){ls(SK,JSON.stringify(st))}
+function nk(x){x=String(x||'');try{x=x.normalize('NFKC')}catch(e){}return x.replace(/[\s　]+/g,'')}
+function who(){return WHO||st.name}
+function call(){if(WHO)return WHO;var f=String(st.name).split(/[\s　]+/)[0]||'';return f.replace(/(さん|様|さま)$/,'')||st.name}
+function say(t,cls){var m=document.createElement('div');m.className='msg '+(cls||'');m.innerHTML='<div class="ic">大和</div><div class="bb"></div>';m.querySelector('.bb').textContent=t;log.appendChild(m);m.scrollIntoView({behavior:'smooth',block:'end'});return m}
+function send(q){var j=st.a[q.id];if(j==null||EP.indexOf('http')!==0)return;
+ var d={series:SER,page:KEY,who:WHO||'みんな',name:who(),day:'0',qid:q.id,choice:String(j+1),text:q.c[j][0],uid:st.uid};
+ try{fetch(EP,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(){if(st.a[q.id]===j){st.sent[q.id]=j;save();done()}}).catch(function(){})}catch(e){}}
+function resend(){P.forEach(function(q){if(q.id in st.a&&st.sent[q.id]!==st.a[q.id])send(q)})}
+function idx(){for(var k=0;k<P.length;k++){if(!(P[k].id in st.a))return k}return P.length}
+function done(){if(idx()<P.length)return;for(var k=0;k<P.length;k++){if(st.sent[P[k].id]!==st.a[P[k].id])return}ls('hj_done_'+nk(who()),'1')}
+function bar(){var n=idx();pg.style.width=(n/P.length*100)+'%';cnt.textContent=n<P.length?'第'+KAN[n]+'問／全十四問':'おしまい'}
+function label(){var n=idx();qopen.textContent=n>=P.length?'お答え済みです。ありがとうございます':n>0?'続きからはじめる　›':'質問をはじめる　›'}
+var gen=0,busy=false;
+function later(f,ms){var g=gen;setTimeout(function(){if(g===gen)f()},ms)}
+function clearOpen(){var xs=log.querySelectorAll('.ch');for(var k=0;k<xs.length;k++){if(!xs[k].querySelector('.sel'))xs[k].remove()}var u=log.querySelector('.undo');if(u)u.remove()}
+function ask(){bar();clearOpen();var i=idx();if(i>=P.length){fin();return}var q=P[i];say(q.q);var box=document.createElement('div');box.className='ch';
+ q.c.forEach(function(c,j){var b=document.createElement('button');b.type='button';b.innerHTML='<i>'+'ABC'[j]+'</i><span></span>';b.querySelector('span').textContent=c[0];
+  b.onclick=function(){if(busy)return;busy=true;var bs=box.querySelectorAll('button');for(var k=0;k<bs.length;k++)bs[k].disabled=true;b.classList.add('sel');var u=log.querySelector('.undo');if(u)u.remove();
+   st.a[q.id]=j;delete st.sent[q.id];save();ls('pa_'+nk(who())+'_'+q.id,'1');send(q);
+   later(function(){busy=false;var n=idx();if(n===5||n===10){say(n===5?'ありがとう！あと9問だよ。':'あと4問！もうちょっとだけ、つきあってね。','ok')}
+    later(function(){ask();if(idx()<P.length){var ub=document.createElement('button');ub.className='undo';ub.type='button';ub.textContent='ひとつ前の答えを選びなおす';
+     ub.onclick=function(){if(busy)return;gen++;delete st.a[q.id];delete st.sent[q.id];save();clearOpen();say('いいよ、もう一回聞くね。');later(ask,400)};log.appendChild(ub)}},n===5||n===10?800:350)},350)};
+  box.appendChild(b)});log.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'end'})}
+function fin(){bar();done();later(resend,4000);say(call()+'さん、ぜんぶ答えてくれて、ありがとう！これで、'+call()+'さんに合う話し方で、音声をとどけられるよ。このページは、もうとじて大丈夫だよ。','ok')}
+function start(){gen++;busy=false;log.innerHTML='';resend();var n=idx();
+ if(n>=P.length){fin();return}
+ if(n===0){say(call()+'さん、こんにちは！大和です。'+call()+'さんのことを14個だけ教えてね。');later(function(){say('答えは三浦さんにとどけて、'+call()+'さんに合う話し方を考えるのに使うよ。正解はないから、いちばん近いものをえらんでね。');later(ask,700)},700)}
+ else{say(call()+'さん、また来てくれてありがとう！続きの第'+KAN[n]+'問からだよ。');later(ask,600)}}
+qopen.onclick=function(){err.textContent='';
+ if(!WHO){var v=(nm.value||'').replace(/[\s　]+/g,' ').replace(/^[=+\-@\s]+/,'').trim().slice(0,40);if(nk(v).length<2){err.textContent='お名前を入れてから、はじめてください。';nm.focus();return}
+  if(st.name&&nk(st.name)!==nk(v)&&idx()>0&&!window.confirm('前に「'+st.name+'」さんのお名前で答えた続きがあります。\n同じ方がお名前を直すだけなら「OK」を、別の方が最初から答えるなら「キャンセル」を押してください。')){st.a={};st.sent={}}
+  if(st.name!==v){st.name=v;st.sent={}}save()}
+ qz.classList.add('on');document.body.style.overflow='hidden';start()};
+$('qclose').onclick=function(){gen++;busy=false;qz.classList.remove('on');document.body.style.overflow='';label()};
+window.addEventListener('online',resend);
+label();resend();
+})();
+</script>
+</body>
+</html>
