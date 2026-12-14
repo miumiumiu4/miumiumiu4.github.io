@@ -87,6 +87,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 26px}
 .pts li:nth-child(2)::before{content:"二"}.pts li:nth-child(3)::before{content:"三"}
 .nm{display:block;margin:18px 0 0;font-size:14px;color:var(--muted)}
 .nm input{display:block;width:100%;margin-top:6px;padding:13px 14px;font:inherit;font-size:17px;color:var(--ink);background:#fffaf1;border:1px solid var(--gold);border-radius:6px}
+.nm+.nm{margin-top:14px}
 .nm .why{display:block;margin-top:6px;font-size:12px;line-height:1.7}
 .err{min-height:1.4em;margin:6px 0 0;font-size:13px;color:var(--shu)}
 .prog{height:4px;background:#d6ccbb;border-radius:2px;margin:10px 0 0;overflow:hidden}
@@ -111,7 +112,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 26px}
     <li>正解も、良い悪いもありません。考えこまずに直感で</li>
     <li>3分ほどで終わります。途中でやめても、続きから始められます</li>
   </ul>
-  <label class="nm">お名前（フルネーム。姓と名の間を空けてください）<input id="nm" type="text" autocomplete="name" maxlength="40" placeholder="例：山田 太郎"><span class="why">※どなたのお答えかを取り違えないために使います。大和くんは名字でお呼びします。</span></label>
+  <label class="nm">お名前（フルネーム。姓と名の間を空けてください）<input id="nm" type="text" autocomplete="name" maxlength="40" placeholder="例：山田 太郎"><span class="why">※どなたのお答えかを取り違えないために使います。大和くんは名字でお呼びします。</span></label><label class="nm">メールアドレス<input id="ml" type="email" inputmode="email" autocomplete="email" maxlength="80" placeholder="例：yamada@example.com"><span class="why">※あなたに合わせた音声を、このアドレスにお届けするために使います。</span></label>
   <p class="err" id="err" role="alert"></p>
   <button class="quizbtn" id="qopen" type="button">質問をはじめる　›</button>
   <div class="note">※お答えは、音声をお作りする三浦と制作の担当だけが拝見し、あなたに合う伝え方を考えるために使います。ほかの加盟店さんに見えることはありません。</div>
@@ -132,20 +133,20 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 26px}
 (function(){
 var P=[{"id": "q01", "q": "はじめてのお客さんの家に着いたとき、最初に気になるのはどれ？", "c": [["汚れ具合と段取りを、まず見て確かめたい"], ["さあ、どこから手をつけようか"], ["どんな人かな、どんな気持ちでいるかな"]]}, {"id": "q02", "q": "家族や仲間と、次の休みの行き先を決めるとき、どうすることが多い？", "c": [["みんなの希望を聞いて、合う所にまとめる"], ["行きたい所は心の中で決めておいて、まず様子を見る"], ["行きたい所を自分から言って、決めていく"]]}, {"id": "q03", "q": "もしお客さんから、きびしいことを言われたら。その瞬間、心の中でまず起きるのはどれ？", "c": [["何があったのか、まず事実を知りたい"], ["胸にずしんとくる。気持ちが大きく動く"], ["だいじょうぶ、なんとかなる"]]}, {"id": "q04", "q": "休みの日、いちばん元気がもどるのはどれ？", "c": [["気の合う人と会って、話をする"], ["ひとりで、気になることを調べたり考えたりする"], ["体を動かして、すっきりする"]]}, {"id": "q05", "q": "話し合いで意見が分かれたとき、どうすることが多い？", "c": [["自分の考えを、はっきり言って引っぱる"], ["決まりや筋に合うのはどちらか、確かめてまとめる"], ["いったん聞く側にまわって、自分の中で考える"]]}, {"id": "q06", "q": "予定どおりに進まなかった日の夜は、どれに近い？", "c": [["くやしさやモヤモヤを、だれかに話したくなる"], ["あしたはあした、と気持ちが切りかわる"], ["どこでずれたか、頭の中で順番に並べなおす"]]}, {"id": "q07", "q": "新しい道具を買うか迷ったとき、決め手になりやすいのはどれ？", "c": [["さわってみて、しっくりくるか"], ["使った人が喜んでいるか、すすめてくれるか"], ["性能や値段をくらべて、納得できるか"]]}, {"id": "q08", "q": "ほしいものがあるとき、どうする？", "c": [["急がず、自分のタイミングが来るまで待つ"], ["すぐ自分から取りにいく"], ["やるべきことをきちんとやって、手に入れる"]]}, {"id": "q09", "q": "いっしょに働く人がミスをしたとき、最初に心に浮かぶのはどれ？", "c": [["まあ、だれにでもあるよ"], ["えっ、と気持ちが動く。本人がどう思っているか聞きたい"], ["どこで、なぜ起きたんだろう"]]}, {"id": "q10", "q": "何かを決めるとき、最後の決め手になるのはどれ？", "c": [["調べてみて、筋が通っているか"], ["これだ、という体の手ごたえ"], ["かかわる人が喜んでくれるか"]]}, {"id": "q11", "q": "はじめての人が集まる場所に行ったとき、どうすることが多い？", "c": [["まわりを見て、自分にできる役割をさがす"], ["少しはなれて、ようすを見ている"], ["自分から声をかけて、場を動かす"]]}, {"id": "q12", "q": "大事な話し合いの前の日は、どれに近い？", "c": [["話す順番や資料を、頭の中で確かめている"], ["いい結果を思いうかべている"], ["気持ちが高ぶって、だれかに話したくなる"]]}, {"id": "q13", "q": "うまくいった仕事をふり返るとき、いちばんうれしいのはどれ？", "c": [["お客さんや仲間が喜んでくれたこと"], ["ねらいどおりに、うまく組み立てられたこと"], ["自分の力でやりきった、という手ごたえ"]]}, {"id": "q14", "q": "仕事がうまく進むのは、どんなとき？", "c": [["自分でどんどん決めて、進めているとき"], ["ひとりで集中できる時間が、たっぷりあるとき"], ["役割と約束がはっきりしていて、それにこたえているとき"]]}],EP='https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYLul5zWF1WVB2gvu3EbNVSen6qQmT5k90yl8jKoN/exec',WHO='',KEY='0f9s472i5843',SER='ありがとう研修の音声';
 var $=function(i){return document.getElementById(i)};
-var qz=$('qz'),log=$('log'),cnt=$('qcnt'),pg=$('pg'),err=$('err'),nm=$('nm'),qopen=$('qopen');
+var qz=$('qz'),log=$('log'),cnt=$('qcnt'),pg=$('pg'),err=$('err'),nm=$('nm'),ml=$('ml'),qopen=$('qopen');
 var KAN=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四'];
 var SK='hj_'+KEY,st={name:'',a:{},sent:{},uid:''};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 try{var s=JSON.parse(ls(SK)||'null');if(s&&s.a){st=s;st.sent=st.sent||{}}}catch(e){}
 if(!st.uid){var u='';try{var r=new Uint8Array(9);crypto.getRandomValues(r);for(var k=0;k<9;k++)u+=('0'+r[k].toString(16)).slice(-2)}catch(e){u=String(Math.random()).slice(2,14)}st.uid=u}
-if(nm&&st.name)nm.value=st.name;
+if(nm&&st.name)nm.value=st.name;if(ml&&st.mail)ml.value=st.mail;
 function save(){ls(SK,JSON.stringify(st))}
 function nk(x){x=String(x||'');try{x=x.normalize('NFKC')}catch(e){}return x.replace(/[\s　]+/g,'')}
 function who(){return WHO||st.name}
 function call(){if(WHO)return WHO;var f=String(st.name).split(/[\s　]+/)[0]||'';return f.replace(/(さん|様|さま)$/,'')||st.name}
 function say(t,cls){var m=document.createElement('div');m.className='msg '+(cls||'');m.innerHTML='<div class="ic">大和</div><div class="bb"></div>';m.querySelector('.bb').textContent=t;log.appendChild(m);m.scrollIntoView({behavior:'smooth',block:'end'});return m}
 function send(q){var j=st.a[q.id];if(j==null||EP.indexOf('http')!==0)return;
- var d={series:SER,page:KEY,who:WHO||'みんな',name:who(),day:'0',qid:q.id,choice:String(j+1),text:q.c[j][0],uid:st.uid};
+ var d={series:SER,page:KEY,who:WHO||'みんな',name:who(),day:'0',qid:q.id,choice:String(j+1),text:q.c[j][0],uid:st.uid,mail:st.mail||''};
  try{fetch(EP,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(){if(st.a[q.id]===j){st.sent[q.id]=j;save();done()}}).catch(function(){})}catch(e){}}
 function resend(){P.forEach(function(q){if(q.id in st.a&&st.sent[q.id]!==st.a[q.id])send(q)})}
 function idx(){for(var k=0;k<P.length;k++){if(!(P[k].id in st.a))return k}return P.length}
@@ -171,6 +172,7 @@ function start(){gen++;busy=false;log.innerHTML='';resend();var n=idx();
 qopen.onclick=function(){err.textContent='';
  if(!WHO){var v=(nm.value||'').replace(/[\s　]+/g,' ').replace(/^[=+\-@\s]+/,'').trim().slice(0,40);if(nk(v).length<2){err.textContent='お名前を入れてから、はじめてください。';nm.focus();return}
   if(st.name&&nk(st.name)!==nk(v)&&idx()>0&&!window.confirm('前に「'+st.name+'」さんのお名前で答えた続きがあります。\n同じ方がお名前を直すだけなら「OK」を、別の方が最初から答えるなら「キャンセル」を押してください。')){st.a={};st.sent={}}
+  if(ml){var e=(ml.value||'').replace(/[\s\u3000]+/g,'').slice(0,80);try{e=e.normalize('NFKC')}catch(x){}if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e)){err.textContent='メールアドレスを確かめてください。';ml.focus();return}if(st.mail!==e){st.mail=e;st.sent={}}}
   if(st.name!==v){st.name=v;st.sent={}}save()}
  qz.classList.add('on');document.body.style.overflow='hidden';start()};
 $('qclose').onclick=function(){gen++;busy=false;qz.classList.remove('on');document.body.style.overflow='';label()};
