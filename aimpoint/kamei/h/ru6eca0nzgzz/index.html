@@ -135,6 +135,8 @@ var P=[{"id": "q01", "q": "はじめてのお客さんの家に着いたとき�
 var $=function(i){return document.getElementById(i)};
 var qz=$('qz'),log=$('log'),cnt=$('qcnt'),pg=$('pg'),err=$('err'),nm=$('nm'),ml=$('ml'),qopen=$('qopen');
 var KAN=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四'];
+// その人専用の印：URLに ?u= があればそれ、なければこの端末の番号。聞くページの記録と名前をつなぐのに使う
+function U(){var m=/[?&]u=([A-Za-z0-9_-]{4,40})/.exec(location.search);return m?m[1]:st.uid}
 var SK='hj_'+KEY,st={name:'',a:{},sent:{},uid:''};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 try{var s=JSON.parse(ls(SK)||'null');if(s&&s.a){st=s;st.sent=st.sent||{}}}catch(e){}
@@ -146,7 +148,7 @@ function who(){return WHO||st.name}
 function call(){if(WHO)return WHO;var f=String(st.name).split(/[\s　]+/)[0]||'';return f.replace(/(さん|様|さま)$/,'')||st.name}
 function say(t,cls){var m=document.createElement('div');m.className='msg '+(cls||'');m.innerHTML='<div class="ic">大和</div><div class="bb"></div>';m.querySelector('.bb').textContent=t;log.appendChild(m);m.scrollIntoView({behavior:'smooth',block:'end'});return m}
 function send(q){var j=st.a[q.id];if(j==null||EP.indexOf('http')!==0)return;
- var d={series:SER,page:KEY,who:WHO||'みんな',name:who(),day:'0',qid:q.id,choice:String(j+1),text:q.c[j][0],uid:st.uid,mail:st.mail||''};
+ var d={series:SER,page:KEY,who:WHO||'みんな',name:who(),day:'0',qid:q.id,choice:String(j+1),text:q.c[j][0],uid:st.uid,mail:st.mail||'',u:U()};
  try{fetch(EP,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(){if(st.a[q.id]===j){st.sent[q.id]=j;save();done()}}).catch(function(){})}catch(e){}}
 function resend(){P.forEach(function(q){if(q.id in st.a&&st.sent[q.id]!==st.a[q.id])send(q)})}
 function idx(){for(var k=0;k<P.length;k++){if(!(P[k].id in st.a))return k}return P.length}

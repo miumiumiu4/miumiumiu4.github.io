@@ -37,7 +37,19 @@ h2.title{margin:0 0 14px;text-align:center;font-size:22px;line-height:1.55;font-
 .row{display:flex;justify-content:space-between;align-items:center}
 .time{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .rate{font:inherit;font-size:14px;color:var(--shu);background:transparent;border:1px solid var(--shu);border-radius:999px;padding:5px 14px;cursor:pointer}
+a.quizbtn.hj{margin-top:10px;text-decoration:none;color:#fff8ee;background:var(--shu)}
 .quizbtn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;margin:20px 0 6px;padding:14px;font:inherit;font-size:17px;font-weight:800;color:var(--shu);background:rgba(255,250,242,.6);border:1.5px solid var(--shu);border-radius:999px;cursor:pointer;letter-spacing:.06em}
+/* 昨日の一歩・今日の一歩 */
+.yday,.step{margin:0 0 18px;padding:14px 14px 12px;border:1px solid var(--line);background:rgba(255,250,242,.7);border-radius:6px}
+.step{margin:14px 0 0}
+.yl{margin:0 0 6px;font-size:16px;font-weight:800;color:var(--shu);letter-spacing:.04em}
+.yt{margin:0 0 10px;font-size:15px;line-height:1.75}
+.step .yt{margin:0}
+.yb{display:flex;gap:10px}
+.yb button{flex:1;font:inherit;font-size:16px;font-weight:800;padding:10px;border-radius:999px;border:1.5px solid var(--shu);background:transparent;color:var(--shu);cursor:pointer}
+.yb button.sel{background:var(--shu);color:#fff8ee}
+.yr{margin:10px 0 0;font-size:14px;line-height:1.7;color:var(--muted)}
+.rec{margin:0 0 6px}
 /* 一覧 */
 .list h3{display:flex;align-items:center;gap:12px;margin:26px 0 8px;font-size:18px;font-weight:800;letter-spacing:.2em}
 .list h3::before,.list h3::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -76,6 +88,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 26px}
 .ch button.sel i{border-color:#fff8ee;color:#fff8ee}
 .ch button:disabled{cursor:default}
 .next{display:block;margin:14px 0 0 auto;font:inherit;font-size:16px;font-weight:800;color:#fff8ee;background:var(--shu);border:0;border-radius:999px;padding:11px 26px;cursor:pointer}
+.qnote{margin:6px 0 2px 56px;padding:8px 12px;font-size:13px;line-height:1.7;color:var(--muted);border-left:2px solid var(--gold);background:rgba(255,250,242,.6)}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style>
 </head>
@@ -90,13 +103,16 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 26px}
   <div class="day"><b>一日目</b><span>12月15日（火）</span></div>
   <div class="rule"></div>
   <h2 class="title">マーケティングって、そもそも何？</h2>
+  <section class="yday" id="yday" hidden aria-label="昨日の一歩"><p class="yl">昨日の一歩、やってみましたか？</p><p class="yt" id="ytext"></p><div class="yb"><button type="button" data-v="done">やった</button><button type="button" data-v="notyet">まだ</button></div><p class="yr" id="yres" hidden></p></section>
   <div class="player">
     <button class="play" id="play" aria-label="再生"><svg viewBox="0 0 24 24" id="ico"><path d="M8 5l12 7-12 7z"/></svg></button>
     <input class="bar" id="bar" type="range" min="0" max="1000" value="0" aria-label="再生位置">
     <div class="row"><span class="time" id="time">0:00 / -:--</span><button class="rate" id="rate" aria-label="再生速度">速度 <b id="rv">1×</b></button></div>
   </div>
-  <audio id="a" preload="metadata" src="../mp3/15byxtvpy5xt.mp3?v=1797263152"></audio>
+  <audio id="a" preload="metadata" src="../mp3/15byxtvpy5xt.mp3?v=1797271532"></audio>
   <button class="quizbtn" id="qopen" type="button">この回の復習クイズ　›</button>
+  <section class="step" id="step" hidden aria-label="今日の一歩"><p class="yl">今日の一歩　<span id="stepst"></span></p><p class="yt" id="steptext"></p></section>
+  <a class="quizbtn hj" href="../gpk35837ndqt/">はじめの14問に答える（3分）　›</a>
   <section class="list">
     <h3>全七回</h3>
     <ol><li class="now"><span class="n">一日目</span><span class="t">マーケティングって、そもそも何？</span><span class="s">今日</span></li><li class="future" data-d="2026-12-16"><span class="n">二日目</span><span class="t">『知っている』には2種類ある</span><span class="s">12月16日に届きます<svg class="lock" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#b8432f"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#b8432f" stroke-width="1.6"/></svg></span></li><li class="future" data-d="2026-12-17"><span class="n">三日目</span><span class="t">何のために、この仕事をするのか</span><span class="s">12月17日に届きます<svg class="lock" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#b8432f"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#b8432f" stroke-width="1.6"/></svg></span></li><li class="future" data-d="2026-12-18"><span class="n">四日目</span><span class="t">選ばれる理由は、自分の中にある</span><span class="s">12月18日に届きます<svg class="lock" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#b8432f"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#b8432f" stroke-width="1.6"/></svg></span></li><li class="future" data-d="2026-12-19"><span class="n">五日目</span><span class="t">お客さんの気持ちから考える</span><span class="s">12月19日に届きます<svg class="lock" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#b8432f"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#b8432f" stroke-width="1.6"/></svg></span></li><li class="future" data-d="2026-12-20"><span class="n">六日目</span><span class="t">信頼は、人柄と専門性のかけ算</span><span class="s">12月20日に届きます<svg class="lock" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#b8432f"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#b8432f" stroke-width="1.6"/></svg></span></li><li class="future" data-d="2026-12-21"><span class="n">七日目</span><span class="t">決まった時期に、決まった量</span><span class="s">12月21日に届きます<svg class="lock" viewBox="0 0 12 14"><rect x="1" y="6" width="10" height="8" rx="1.5" fill="#b8432f"/><path d="M3.5 6V4.2a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="#b8432f" stroke-width="1.6"/></svg></span></li></ol>
@@ -104,7 +120,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 26px}
   <div class="note">※こちらの音声は、弘一さんのためにお作りしたものです。録音・転載・第三者への共有や、SNS等への公開はご遠慮ください。クイズのあとの質問のお答えは、三浦と制作の担当だけが拝見し、伝え方を合わせるために使います。</div>
   <span class="deco" aria-hidden="true"></span>
 </main>
-<footer>© 2026 ありがとうグループ</footer>
+<footer><p class="rec">より良い音声にするため、再生の記録を取っています。</p>© 2026 ありがとうグループ</footer>
 </div>
 
 <section class="qz" id="qz" aria-label="復習クイズ">
@@ -143,21 +159,61 @@ function ask(){cnt.textContent='第'+KAN[i]+'問／全三問';var q=Q[i];say(q.q
     n.onclick=function(){n.remove();i++;if(i<Q.length){ask()}else{say(score===Q.length?'全問正解！弘一さん、すごいね。':'3問中'+score+'問正解！もう一回聞くと、きっと全部わかるよ。');setTimeout(prof,700)}};
     log.appendChild(n);n.scrollIntoView({behavior:'smooth',block:'end'})},450)};
   box.appendChild(b)});log.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'end'})}
-var P=[{"id": "q01", "q": "はじめてのお客さんの家に着いたとき、最初に気になるのはどれ？", "c": [["汚れ具合と段取りを、まず見て確かめたい"], ["さあ、どこから手をつけようか"], ["どんな人かな、どんな気持ちでいるかな"]]}, {"id": "q02", "q": "家族や仲間と、次の休みの行き先を決めるとき、どうすることが多い？", "c": [["みんなの希望を聞いて、合う所にまとめる"], ["行きたい所は心の中で決めておいて、まず様子を見る"], ["行きたい所を自分から言って、決めていく"]]}],EP='https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYLul5zWF1WVB2gvu3EbNVSen6qQmT5k90yl8jKoN/exec',pi=0;
+var P=[{"id": "k01", "q": "はじめてのお店をえらぶとき、いちばん気になるのは？", "c": [["ていねいで、きちんとしているか"], ["人気があって、評判や実績があるか"], ["お店の人が親切で、感じがいいか"]]}, {"id": "k02", "q": "新しい道具を買うとき、どうやって決める？", "c": [["こわれにくいか、保証があるかを確かめる"], ["性能やしくみを、とことん調べてくらべる"], ["見た目や使い心地が、自分にしっくりくるか"]]}],EP='https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYLul5zWF1WVB2gvu3EbNVSen6qQmT5k90yl8jKoN/exec',pi=0;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var UID=ls('hj_uid');if(!UID){UID=String(Math.random()).slice(2,14);ls('hj_uid',UID)}
-function post(q,n){var d={series:'次の一手から始まる朝',page:'15byxtvpy5xt',who:'弘一',name:'弘一',day:'1',qid:q.id,choice:String(n),text:q.c[n-1][0],uid:UID};
- try{fetch(EP,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(){ls('ps_弘一_'+q.id,String(n))}).catch(function(){})}catch(e){}}
-function send(q,j){ls('pa_弘一_'+q.id,String(j+1));if(EP.indexOf('http')===0)post(q,j+1)}
-function resend(){if(EP.indexOf('http')!==0)return;P0.forEach(function(q){var n=+ls('pa_弘一_'+q.id);if(n>=1&&n<=3&&ls('ps_弘一_'+q.id)!==String(n))post(q,n)})}
+// クイズのあとの「あなたならどうする？」（正解なし）。答えは三浦さんにだけ届く
+function post(q,n){var d=base();d.kind='dq';d.day='1';d.qid=q.id;d.choice=String(n);d.text=q.c[n-1][0];
+ try{fetch(EP,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(){ls('ds_弘一_'+q.id,String(n))}).catch(function(){})}catch(e){}}
+function send(q,j){ls('da_弘一_'+q.id,String(j+1));if(EP.indexOf('http')===0)post(q,j+1)}
+function resend(){if(EP.indexOf('http')!==0)return;P0.forEach(function(q){var n=+ls('da_弘一_'+q.id);if(n>=1&&n<=q.c.length&&ls('ds_弘一_'+q.id)!==String(n))post(q,n)})}
 var P0=P;window.addEventListener('online',resend);resend();
-function prof(){pi=0;P=P0.filter(function(q){return !ls('pa_弘一_'+q.id)});if(!P.length||ls('hj_done_弘一')){fin();return}cnt.textContent='弘一さんのこと';say('さいごに、弘一さんのことを'+(P.length===1?'1つ':'2つ')+'だけ教えて！');setTimeout(function(){say('答えは三浦さんにとどけて、弘一さんに合う話し方を考えるのに使うよ。正解はないから、いちばん近いものをえらんでね。');setTimeout(pask,700)},700)}
+// 記録を送る（聞いた時間・今日の一歩）。届かなかった分は、次に開いたときにもう一度送る
+function base(){return {series:'次の一手から始まる朝',page:'15byxtvpy5xt',who:'弘一',name:'弘一',uid:UID}}
+function sx(o,done,ng){if(EP.indexOf('http')!==0)return;try{fetch(EP,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(){if(done)done()}).catch(function(){if(ng)ng()})}catch(e){if(ng)ng()}}
+// 「やると決めた」「やった／まだ」は、押した順に1つずつ送る（順番が入れかわらないように）。届かなかった分は残して、また送る
+function rq(){try{return JSON.parse(ls('rq_弘一'))||[]}catch(e){return []}}
+var busy=false;
+function flush(){if(busy)return;var o=rq()[0];if(!o)return;busy=true;sx(o,function(){ls('rq_弘一',JSON.stringify(rq().filter(function(x){return x.id!==o.id})));busy=false;flush()},function(){busy=false})}
+function act(day,kind,text){var o=base();o.kind='act';o.day=String(day);o.act=kind;o.text=text||'';o.ts=Date.now();o.id=String(o.ts)+kind;var q=rq();q.push(o);ls('rq_弘一',JSON.stringify(q));if(!rq().some(function(x){return x.id===o.id}))sx(o);else flush()}
+// 聞いた時間：実際に再生した秒（先送りは数えない）と、進んだ所。同じ端末なら、開き直しても続きから足す
+var LT;try{LT=JSON.parse(ls('lt_15byxtvpy5xt'))}catch(e){}if(!LT||typeof LT.p!=='number')LT={p:0,m:0,d:0};
+var lastT=null,lastW=0,sentP=LT.p,savedP=LT.p;
+// まだ届いていない聞いた記録は、ページごとに最新の1つを残しておき、どの回のページを開いたときにも送り直す
+function lq(){try{return JSON.parse(ls('lq_弘一'))||{}}catch(e){return {}}}
+function lsend(o){sx(o,function(){var m=lq(),x=m[o.page];if(x&&x.played<=o.played&&(!x.done||o.done)){delete m[o.page];ls('lq_弘一',JSON.stringify(m))}})}
+function lflush(){var m=lq();Object.keys(m).forEach(function(k){lsend(m[k])})}
+function rec(last){var dur=a.duration;if(isFinite(dur)&&dur)LT.u=Math.round(dur);else dur=LT.u;ls('lt_15byxtvpy5xt',JSON.stringify(LT));savedP=LT.p;sentP=LT.p;if(!dur||LT.p<1)return;var o=base();o.kind='listen';o.day='1';o.played=Math.round(LT.p);o.pos=Math.round(LT.m);o.dur=Math.round(dur);o.done=LT.d;if(last)o.last=1;var m=lq();m[o.page]=o;ls('lq_弘一',JSON.stringify(m));lsend(o)}
+a.addEventListener('timeupdate',function(){var c=a.currentTime,w=Date.now();if(lastT!==null&&!a.paused&&!a.seeking){var d=c-lastT;if(d>0&&d<=(w-lastW)/1000*Math.max(1,a.playbackRate)+1.5)LT.p+=d}lastT=c;lastW=w;if(c>LT.m)LT.m=c;if(isFinite(a.duration)&&a.duration&&c>=a.duration-0.5)LT.d=1;if(LT.p-sentP>=30)rec();else if(LT.p-savedP>=5){ls('lt_15byxtvpy5xt',JSON.stringify(LT));savedP=LT.p}});
+a.addEventListener('seeked',function(){lastT=a.currentTime;lastW=Date.now()});
+a.addEventListener('pause',function(){if(!a.ended)rec(1)});
+a.addEventListener('ended',function(){LT.d=1;rec(1)});
+window.addEventListener('pagehide',function(){if(LT.p-sentP>=1)rec(1)});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){if(LT.p-sentP>=1)rec(a.paused?1:0)}else{flush();lflush()}});
+window.addEventListener('online',function(){flush();lflush()});flush();lflush();
+// 今日の一歩・昨日の一歩
+var ACT="最近、お客さんとして何かを選んだときのことを1つ思い出して、「なぜそれを選んだのか」をスマホのメモに1行書く",YACT="",YD=0;
+function showstep(){if(!ACT||ls('ac_弘一_1')!=='1')return;document.getElementById('steptext').textContent=ACT;document.getElementById('stepst').textContent='✓ やると決めました';document.getElementById('step').hidden=false}
+showstep();
+(function(){if(!YACT)return;var box=document.getElementById('yday'),res=document.getElementById('yres'),bs=box.querySelectorAll('button');
+ document.getElementById('ytext').textContent=YACT;box.hidden=false;
+ function mark(v){bs.forEach(function(b){b.classList.toggle('sel',b.dataset.v===v)});res.hidden=false;res.textContent=v==='done'?'すばらしいです。今日の一歩も、この調子でいきましょう。':'大丈夫です。今日のどこかで、5分だけやってみてください。できたら「やった」を押してくださいね。'}
+ var cur=ls('yn_弘一_'+YD);if(cur)mark(cur);
+ bs.forEach(function(b){b.onclick=function(){var v=b.dataset.v;if(ls('yn_弘一_'+YD)===v)return;ls('yn_弘一_'+YD,v);mark(v);act(YD,v,YACT)}})})();
+function stepq(){if(!ACT){fin();return}cnt.textContent='今日の一歩';say('さいごに、今日やることを1つだけ決めよう！5分でできることだよ。');
+ setTimeout(function(){say(ACT,'ok');
+  if(ls('ac_弘一_1')==='1'){setTimeout(function(){say('もう、やるって決めてくれてたね！');setTimeout(fin,700)},700);return}
+  var n=document.createElement('button');n.className='next';n.type='button';n.textContent='やると決めた';
+  n.onclick=function(){n.remove();ls('ac_弘一_1','1');act(1,'decide',ACT);showstep();say('やると決めた！','me');setTimeout(function(){say(1<7?'いいね！あしたの朝、できたかどうか聞くね。':'いいね！弘一さんなら、きっとできるよ。');setTimeout(fin,700)},500)};
+  log.appendChild(n);n.scrollIntoView({behavior:'smooth',block:'end'})},700)}
+function note(t){var m=document.createElement('p');m.className='qnote';m.textContent=t;log.appendChild(m);m.scrollIntoView({behavior:'smooth',block:'end'})}
+function prof(){pi=0;P=P0.filter(function(q){return !ls('da_弘一_'+q.id)});if(!P.length){stepq();return}cnt.textContent='弘一さんなら？';say('つぎは、「弘一さんならどうする？」の質問だよ。正解はないから、いちばん近いものをえらんでね。');setTimeout(function(){note('この質問の答えは、あなたに合ったアドバイスをお届けするために使います。');setTimeout(pask,600)},700)}
 function pask(){var q=P[pi];say(q.q);var box=document.createElement('div');box.className='ch';
  q.c.forEach(function(c,j){var b=document.createElement('button');b.type='button';b.innerHTML='<i>'+'ABC'[j]+'</i><span></span>';b.querySelector('span').textContent=c[0];
   b.onclick=function(){box.querySelectorAll('button').forEach(function(x){x.disabled=true});b.classList.add('sel');send(q,j);
-   setTimeout(function(){say(['なるほど、そうなんだね！','教えてくれて、ありがとう！','わかった、三浦さんにつたえておくね！'][pi%3],'ok');pi++;if(pi<P.length){setTimeout(pask,700)}else{setTimeout(fin,700)}},400)};
+   setTimeout(function(){say(['なるほど、そうなんだね！','教えてくれて、ありがとう！'][pi%2],'ok');pi++;if(pi<P.length){setTimeout(pask,700)}else{setTimeout(stepq,700)}},400)};
   box.appendChild(b)});log.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'end'})}
-function fin(){cnt.textContent='おしまい';say('弘一さん、ありがとう！あしたもいっしょに聞こうね。')}
+function fin(){cnt.textContent='おしまい';say(1<7?'弘一さん、ありがとう！あしたもいっしょに聞こうね。':'弘一さん、7日間ありがとう！')}
 function start(){log.innerHTML='';i=0;score=0;say('弘一さん、おはようございまーす！大和です。今日のお話、おぼえてるかな？3問だけ、いっしょに答え合わせしよう！');setTimeout(ask,600)}
 document.getElementById('qopen').onclick=function(){a.pause();qz.classList.add('on');document.body.style.overflow='hidden';start()};
 document.getElementById('qclose').onclick=function(){qz.classList.remove('on');document.body.style.overflow=''};
