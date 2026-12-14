@@ -140,9 +140,20 @@ function ask(){cnt.textContent='第'+KAN[i]+'問／全三問';var q=Q[i];say(q.q
   b.onclick=function(){box.querySelectorAll('button').forEach(function(x){x.disabled=true});b.classList.add('sel');
    setTimeout(function(){if(j===q.a){score++;say(q.ok,'ok')}else{say('おしい！答えは「'+q.c[q.a]+'」だよ。'+q.ok.replace(/^(正解！|そう！|そうそう！)/,''),'ok')}
     var n=document.createElement('button');n.className='next';n.type='button';n.textContent=i<Q.length-1?'次の問題へ':'おわる';
-    n.onclick=function(){n.remove();i++;if(i<Q.length){ask()}else{cnt.textContent='おしまい';say(score===Q.length?'全問正解！弘一さん、すごいね。あしたもいっしょに聞こうね。':'3問中'+score+'問正解！もう一回聞くと、きっと全部わかるよ。')}};
+    n.onclick=function(){n.remove();i++;if(i<Q.length){ask()}else{say(score===Q.length?'全問正解！弘一さん、すごいね。':'3問中'+score+'問正解！もう一回聞くと、きっと全部わかるよ。');setTimeout(prof,700)}};
     log.appendChild(n);n.scrollIntoView({behavior:'smooth',block:'end'})},450)};
   box.appendChild(b)});log.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'end'})}
+var P=[{"id": "q11", "axis": "R", "q": "はじめて会う人ばかりの集まりでは、どうしてる？", "c": [["自分から話しかけて、場を回す", "A"], ["役割や、手伝えることを探して動く", "C"], ["はしで様子を見て、話しかけられたら話す", "W"]]}, {"id": "q12", "axis": "M", "q": "大事な話し合いの前の日は、どんな感じ？", "c": [["きっとうまくいくと思って、よくねむれる", "P"], ["資料と順番を準備して、安心する", "K"], ["相手の反応を想像して、気持ちがざわざわする", "R"]]}],EP='https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYLul5zWF1WVB2gvu3EbNVSen6qQmT5k90yl8jKoN/exec',pi=0;
+function send(q,j){try{var d={series:'次の一手から始まる朝',page:'qi8hlkg8ext8',who:'弘一',name:'弘一',day:'6',qid:q.id,axis:q.axis,choice:String(j+1),text:q.c[j][0],tag:q.c[j][1]};
+ if(EP.indexOf('http')===0){fetch(EP,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)})}
+ try{localStorage.setItem('ans_qi8hlkg8ext8_'+q.id,String(j+1))}catch(e){}}catch(e){}}
+function prof(){pi=0;if(!P.length){fin();return}cnt.textContent='弘一さんのこと';say('さいごに、弘一さんのことを'+(P.length===1?'1つ':'2つ')+'だけ教えて！正解はないから、いちばん近いものをえらんでね。');setTimeout(pask,600)}
+function pask(){var q=P[pi];say(q.q);var box=document.createElement('div');box.className='ch';
+ q.c.forEach(function(c,j){var b=document.createElement('button');b.type='button';b.innerHTML='<i>'+'ABC'[j]+'</i><span></span>';b.querySelector('span').textContent=c[0];
+  b.onclick=function(){box.querySelectorAll('button').forEach(function(x){x.disabled=true});b.classList.add('sel');send(q,j);
+   setTimeout(function(){say(['なるほど、そうなんだね！','教えてくれて、ありがとう！','わかった、おぼえておくね！'][pi%3],'ok');pi++;if(pi<P.length){setTimeout(pask,700)}else{setTimeout(fin,700)}},400)};
+  box.appendChild(b)});log.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'end'})}
+function fin(){cnt.textContent='おしまい';say('弘一さん、ありがとう！あしたもいっしょに聞こうね。')}
 function start(){log.innerHTML='';i=0;score=0;say('弘一さん、おはようございまーす！大和です。今日のお話、おぼえてるかな？3問だけ、いっしょに答え合わせしよう！');setTimeout(ask,600)}
 document.getElementById('qopen').onclick=function(){a.pause();qz.classList.add('on');document.body.style.overflow='hidden';start()};
 document.getElementById('qclose').onclick=function(){qz.classList.remove('on');document.body.style.overflow=''};
