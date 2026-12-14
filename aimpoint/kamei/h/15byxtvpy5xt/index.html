@@ -132,7 +132,7 @@ rate.onclick=function(){ri=(ri+1)%rates.length;a.playbackRate=rates[ri];rv.textC
 var today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 document.querySelectorAll('li.future').forEach(function(li){if(li.dataset.d<=today){li.querySelector('.s').textContent='メールで届いています'}});
 // 復習クイズ（大和との会話）
-var Q=[{"q": "路地裏の2階にある、看板のないラーメン屋さん、おぼえてる？すごくおいしいのに、どうなっちゃうんだっけ？", "c": ["行列ができる", "誰も来ない", "値段が上がる"], "a": 1, "ok": "そう！味は「技術」で、看板や口コミが「マーケティング」だったね。"}, {"q": "パパは、マーケティングを何て言ってたっけ？", "c": ["安く売るための工夫", "お客さんに見つけてもらい、選んでもらう仕組みづくり", "チラシをたくさん配ること"], "a": 1, "ok": "正解！大事な言葉は「見つけてもらう」「選んでもらう」「仕組み」の3つだったね。"}, {"q": "「仕組み」って、どういう状態のことだったっけ？", "c": ["たまたまお客さんが来る", "毎年、決まった時期に、決まった量のお客さんが来てくれる", "自分が毎日営業に回る"], "a": 1, "ok": "そうそう！たまたまじゃなくて、毎年決まって来てくれる状態だね。"}],qz=document.getElementById('qz'),log=document.getElementById('log'),cnt=document.getElementById('qcnt'),K='①②③',i=0,score=0;
+var Q=[{"q": "路地裏の2階にある、看板のないラーメン屋さん、おぼえてる？すごくおいしいのに、どうなっちゃうんだっけ？", "c": ["行列ができる", "誰も来ない", "値段が上がる"], "a": 1, "ok": "そう！味は「技術」で、看板や口コミが「マーケティング」だったね。"}, {"q": "うちのパパは、マーケティングを何て言ってたっけ？", "c": ["安く売るための工夫", "お客さんに見つけてもらい、選んでもらう仕組みづくり", "チラシをたくさん配ること"], "a": 1, "ok": "正解！大事な言葉は「見つけてもらう」「選んでもらう」「仕組み」の3つだったね。"}, {"q": "「仕組み」って、どういう状態のことだったっけ？", "c": ["たまたまお客さんが来る", "毎年、決まった時期に、決まった量のお客さんが来てくれる", "自分が毎日営業に回る"], "a": 1, "ok": "そうそう！たまたまじゃなくて、毎年決まって来てくれる状態だね。"}],qz=document.getElementById('qz'),log=document.getElementById('log'),cnt=document.getElementById('qcnt'),K='①②③',i=0,score=0;
 var KAN=['一','二','三'];
 function say(t,cls){var m=document.createElement('div');m.className='msg '+(cls||'');m.innerHTML=(cls==='me'?'':'<div class="ic">大和</div>')+'<div class="bb"></div>';m.querySelector('.bb').textContent=t;log.appendChild(m);m.scrollIntoView({behavior:'smooth',block:'end'});return m}
 function ask(){cnt.textContent='第'+KAN[i]+'問／全三問';var q=Q[i];say(q.q);var box=document.createElement('div');box.className='ch';
@@ -140,7 +140,7 @@ function ask(){cnt.textContent='第'+KAN[i]+'問／全三問';var q=Q[i];say(q.q
   b.onclick=function(){box.querySelectorAll('button').forEach(function(x){x.disabled=true});b.classList.add('sel');
    setTimeout(function(){if(j===q.a){score++;say(q.ok,'ok')}else{say('おしい！答えは「'+q.c[q.a]+'」だよ。'+q.ok.replace(/^(正解！|そう！|そうそう！)/,''),'ok')}
     var n=document.createElement('button');n.className='next';n.type='button';n.textContent=i<Q.length-1?'次の問題へ':'おわる';
-    n.onclick=function(){n.remove();i++;if(i<Q.length){ask()}else{cnt.textContent='おしまい';say(score===Q.length?'全問正解！パパ、すごいね。あしたもいっしょに聞こうね。':'3問中'+score+'問正解！もう一回聞くと、きっと全部わかるよ。')}};
+    n.onclick=function(){n.remove();i++;if(i<Q.length){ask()}else{cnt.textContent='おしまい';say(score===Q.length?'全問正解！弘一さん、すごいね。あしたもいっしょに聞こうね。':'3問中'+score+'問正解！もう一回聞くと、きっと全部わかるよ。')}};
     log.appendChild(n);n.scrollIntoView({behavior:'smooth',block:'end'})},450)};
   box.appendChild(b)});log.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'end'})}
 function start(){log.innerHTML='';i=0;score=0;say('弘一さん、おはようございまーす！大和です。今日のお話、おぼえてるかな？3問だけ、いっしょに答え合わせしよう！');setTimeout(ask,600)}

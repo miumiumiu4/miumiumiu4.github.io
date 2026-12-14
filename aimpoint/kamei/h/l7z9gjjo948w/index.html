@@ -140,7 +140,7 @@ function ask(){cnt.textContent='第'+KAN[i]+'問／全三問';var q=Q[i];say(q.q
   b.onclick=function(){box.querySelectorAll('button').forEach(function(x){x.disabled=true});b.classList.add('sel');
    setTimeout(function(){if(j===q.a){score++;say(q.ok,'ok')}else{say('おしい！答えは「'+q.c[q.a]+'」だよ。'+q.ok.replace(/^(正解！|そう！|そうそう！)/,''),'ok')}
     var n=document.createElement('button');n.className='next';n.type='button';n.textContent=i<Q.length-1?'次の問題へ':'おわる';
-    n.onclick=function(){n.remove();i++;if(i<Q.length){ask()}else{cnt.textContent='おしまい';say(score===Q.length?'全問正解！パパ、すごいね。あしたもいっしょに聞こうね。':'3問中'+score+'問正解！もう一回聞くと、きっと全部わかるよ。')}};
+    n.onclick=function(){n.remove();i++;if(i<Q.length){ask()}else{cnt.textContent='おしまい';say(score===Q.length?'全問正解！淳さん、すごいね。あしたもいっしょに聞こうね。':'3問中'+score+'問正解！もう一回聞くと、きっと全部わかるよ。')}};
     log.appendChild(n);n.scrollIntoView({behavior:'smooth',block:'end'})},450)};
   box.appendChild(b)});log.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'end'})}
 function start(){log.innerHTML='';i=0;score=0;say('淳さん、おはようございまーす！大和です。今日のお話、おぼえてるかな？3問だけ、いっしょに答え合わせしよう！');setTimeout(ask,600)}
