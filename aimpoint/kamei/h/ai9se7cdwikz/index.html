@@ -88,6 +88,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 26px}
 .ch button.sel i{border-color:#fff8ee;color:#fff8ee}
 .ch button:disabled{cursor:default}
 .next{display:block;margin:14px 0 0 auto;font:inherit;font-size:16px;font-weight:800;color:#fff8ee;background:var(--shu);border:0;border-radius:999px;padding:11px 26px;cursor:pointer}
+.qnote{margin:6px 0 2px 56px;padding:8px 12px;font-size:13px;line-height:1.7;color:var(--muted);border-left:2px solid var(--gold);background:rgba(255,250,242,.6)}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style>
 </head>
@@ -158,13 +159,14 @@ function ask(){cnt.textContent='第'+KAN[i]+'問／全三問';var q=Q[i];say(q.q
     n.onclick=function(){n.remove();i++;if(i<Q.length){ask()}else{say(score===Q.length?'全問正解！みなさん、すごいね。':'3問中'+score+'問正解！もう一回聞くと、きっと全部わかるよ。');setTimeout(prof,700)}};
     log.appendChild(n);n.scrollIntoView({behavior:'smooth',block:'end'})},450)};
   box.appendChild(b)});log.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'end'})}
-var P=[],EP='https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYLul5zWF1WVB2gvu3EbNVSen6qQmT5k90yl8jKoN/exec',pi=0;
+var P=[{"id": "k01_7a", "q": "1週間を振り返るとき、目が向きやすいのは？", "c": [["できなかったこと、直したいこと"], ["人とのやりとりで、うれしかったこと"], ["自分の気持ちが、どう動いたか"], ["次に試してみたい、新しいこと"]]}, {"id": "k01_7b", "q": "来週も続けるなら、どんな形がいい？", "c": [["決めたことを、確実に毎日"], ["結果が分かる形で、記録しながら"], ["しくみを理解しながら、少しずつ"], ["無理のない範囲で、ゆったりと"]]}],EP='https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYLul5zWF1WVB2gvu3EbNVSen6qQmT5k90yl8jKoN/exec',pi=0;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var UID=ls('hj_uid');if(!UID){UID=String(Math.random()).slice(2,14);ls('hj_uid',UID)}
-function post(q,n){var d={series:'ありがとう研修の音声',page:'ai9se7cdwikz',who:'',name:'kenshu',day:'7',qid:q.id,choice:String(n),text:q.c[n-1][0],uid:UID};
- try{fetch(EP,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(){ls('ps_kenshu_'+q.id,String(n))}).catch(function(){})}catch(e){}}
-function send(q,j){ls('pa_kenshu_'+q.id,String(j+1));if(EP.indexOf('http')===0)post(q,j+1)}
-function resend(){if(EP.indexOf('http')!==0)return;P0.forEach(function(q){var n=+ls('pa_kenshu_'+q.id);if(n>=1&&n<=3&&ls('ps_kenshu_'+q.id)!==String(n))post(q,n)})}
+// クイズのあとの「あなたならどうする？」（正解なし）。答えは三浦さんにだけ届く
+function post(q,n){var d=base();d.kind='dq';d.day='7';d.qid=q.id;d.choice=String(n);d.text=q.c[n-1][0];
+ try{fetch(EP,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(){ls('ds_kenshu_'+q.id,String(n))}).catch(function(){})}catch(e){}}
+function send(q,j){ls('da_kenshu_'+q.id,String(j+1));if(EP.indexOf('http')===0)post(q,j+1)}
+function resend(){if(EP.indexOf('http')!==0)return;P0.forEach(function(q){var n=+ls('da_kenshu_'+q.id);if(n>=1&&n<=q.c.length&&ls('ds_kenshu_'+q.id)!==String(n))post(q,n)})}
 var P0=P;window.addEventListener('online',resend);resend();
 // 記録を送る（聞いた時間・今日の一歩）。届かなかった分は、次に開いたときにもう一度送る
 var KXU=(location.search.match(/[?&]u=([A-Za-z0-9_-]{4,40})/)||[])[1];if(KXU)ls('kx_u',KXU);KXU=ls('kx_u')||'';if(KXU)document.querySelectorAll('.list li.past a').forEach(function(x){x.href=x.getAttribute('href')+'?u='+KXU});function base(){return {series:'ありがとう研修の音声',page:'ai9se7cdwikz',who:'',name:'',u:KXU,ver:'4',uid:UID}}
@@ -204,11 +206,12 @@ function stepq(){if(!ACT){fin();return}cnt.textContent='今日の一歩';say('�
   var n=document.createElement('button');n.className='next';n.type='button';n.textContent='やると決めた';
   n.onclick=function(){n.remove();ls('ac_kenshu_7','1');act(7,'decide',ACT);showstep();say('やると決めた！','me');setTimeout(function(){say(7<7?'いいね！あしたの朝、できたかどうか聞くね。':'いいね！みなさんなら、きっとできるよ。');setTimeout(fin,700)},500)};
   log.appendChild(n);n.scrollIntoView({behavior:'smooth',block:'end'})},700)}
-function prof(){pi=0;P=P0.filter(function(q){return !ls('pa_kenshu_'+q.id)});if(!P.length||ls('hj_done_kenshu')){stepq();return}cnt.textContent='みなさんのこと';say('さいごに、みなさんのことを'+(P.length===1?'1つ':'2つ')+'だけ教えて！');setTimeout(function(){say('答えは三浦さんにとどけて、みなさんに合う話し方を考えるのに使うよ。正解はないから、いちばん近いものをえらんでね。');setTimeout(pask,700)},700)}
+function note(t){var m=document.createElement('p');m.className='qnote';m.textContent=t;log.appendChild(m);m.scrollIntoView({behavior:'smooth',block:'end'})}
+function prof(){pi=0;P=P0.filter(function(q){return !ls('da_kenshu_'+q.id)});if(!P.length){stepq();return}cnt.textContent='あなたなら？';say('つぎは、「あなたならどうする？」の質問だよ。正解はないから、いちばん近いものをえらんでね。');setTimeout(function(){note('この質問の答えは、あなたに合ったアドバイスをお届けするために使います。');setTimeout(pask,600)},700)}
 function pask(){var q=P[pi];say(q.q);var box=document.createElement('div');box.className='ch';
- q.c.forEach(function(c,j){var b=document.createElement('button');b.type='button';b.innerHTML='<i>'+'ABC'[j]+'</i><span></span>';b.querySelector('span').textContent=c[0];
+ q.c.forEach(function(c,j){var b=document.createElement('button');b.type='button';b.innerHTML='<i>'+'ABCD'[j]+'</i><span></span>';b.querySelector('span').textContent=c[0];
   b.onclick=function(){box.querySelectorAll('button').forEach(function(x){x.disabled=true});b.classList.add('sel');send(q,j);
-   setTimeout(function(){say(['なるほど、そうなんだね！','教えてくれて、ありがとう！','わかった、三浦さんにつたえておくね！'][pi%3],'ok');pi++;if(pi<P.length){setTimeout(pask,700)}else{setTimeout(stepq,700)}},400)};
+   setTimeout(function(){say(['なるほど、そうなんだね！','教えてくれて、ありがとう！'][pi%2],'ok');pi++;if(pi<P.length){setTimeout(pask,700)}else{setTimeout(stepq,700)}},400)};
   box.appendChild(b)});log.appendChild(box);box.scrollIntoView({behavior:'smooth',block:'end'})}
 function fin(){cnt.textContent='おしまい';say(7<7?'みなさん、ありがとう！あしたもいっしょに聞こうね。':'みなさん、7日間ありがとう！')}
 function start(){log.innerHTML='';i=0;score=0;say('みなさん、おはようございまーす！大和です。今日のお話、おぼえてるかな？3問だけ、いっしょに答え合わせしよう！');setTimeout(ask,600)}
