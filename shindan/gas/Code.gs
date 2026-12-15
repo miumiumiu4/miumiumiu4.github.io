@@ -11,7 +11,11 @@ var C = {}; HEAD.forEach(function (h, i) { C[h] = i + 1; });
 var HIST_TAB = '診断_履歴';   // 回ごとに1行（メール×回で上書き）。前回との比べに使う
 var HIST_HEAD = ['日時', 'メール', '回', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', '合計', 'top', 'ふりかえり', 'クセ'];
 var KEEP_QUOTA = 10;      // 残りがこれを切ったら翌日に回す
-var PER_MAIL_DAY = 5;     // 同じメールに1日に送る上限（いたずら対策）
+// 送りすぎ止め（迷惑メールの踏み台にされないため）。
+// ページの合言葉（app.js の KEY）はだれでも見られるので、鍵ではなく、送る数の上限で守る。
+var PER_MAIL_DAY = 1;     // 同じメールに1日に送る上限。超えた分は消さずに待たせ、翌日に一番新しい結果を1通送る
+var DAY_MAX_DEFAULT = 50; // 全体で1日に送る上限。スクリプトのプロパティ SHINDAN_DAY_MAX があればそちらを使う
+var DAY_COUNT_PROP = 'shindan_sent_day';   // "2026-11-30:12"（日本時間の日付:その日に送った数）
 
 function doPost(e) {
   var p = (e && e.parameter) || {};
@@ -71,12 +75,14 @@ function sendQueue() {
     var today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
     for (var q = 0; q < queue.length; q++) {
       if (MailApp.getRemainingDailyQuota() < KEEP_QUOTA) break;
+      if (!dayRoom_()) break;   // 全体の1日の上限。残りは翌日に回す
       var v = rows[queue[q].i], r = queue[q].i + 2;
       var cnt = String(v[C['今日の送信数'] - 1] || '');   // "2026-10-20:3"
       var c = cnt.indexOf(today + ':') === 0 ? Number(cnt.split(':')[1]) : 0;
-      if (c >= PER_MAIL_DAY) { sh.getRange(r, C['送信済み']).setValue('skip:上限'); continue; }
+      if (c >= PER_MAIL_DAY) continue;   // 同じ宛先は今日はもう送った。未送信のまま翌日に回す
       try {
         var d = withUrls_(JSON.parse(v[C['json'] - 1]), v[C['メール'] - 1]);
+        dayAdd_();   // 送る前に数える（送信が失敗しても多めに数える側に倒す）
         MailApp.sendEmail({
           to: v[C['メール'] - 1], subject: shindanSubject(d), body: shindanReport(d), htmlBody: shindanReportHtml(d),
           name: '三浦公嗣（ありがとうグループ）', replyTo: 'miumiumiu4@gmail.com'
@@ -93,11 +99,34 @@ function sendQueue() {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.t !== 'test' || p.k !== SHINDAN_KEY) return out_('ok');
+  // 合言葉はページに見えているので、見本メールも全体の1日の上限に数える（連打で送信枠を使い切られないように）
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return out_('busy');
+  try {
+    if (!dayRoom_()) return out_('limit');
+    dayAdd_();
+  } finally { lock.releaseLock(); }
   var scores = [3, 1, 0, 2, 3, 0, 1, 0, 2], r = shindanRank(scores, 5);
   var d = withUrls_({ name: 'テスト', scores: scores, top: r.top, second: r.second, scene: '夜、一人で通帳を見ているとき', kuse: ['A', '', 'ややA', 'B', 'A', ''] }, TEST_MAIL);
   MailApp.sendEmail({ to: TEST_MAIL, subject: '【見本】' + shindanSubject(d), body: shindanReport(d), htmlBody: shindanReportHtml(d),
     name: '三浦公嗣（ありがとうグループ）', replyTo: 'miumiumiu4@gmail.com' });
   return out_('sent');
+}
+
+// 全体の1日の上限（日本時間の日付ごとに数える）。呼ぶ側でスクリプトのロックを持っていること
+function dayMax_() {
+  var v = Number(PropertiesService.getScriptProperties().getProperty('SHINDAN_DAY_MAX'));
+  return v > 0 ? Math.floor(v) : DAY_MAX_DEFAULT;
+}
+function dayCount_() {
+  var today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd');
+  var s = String(PropertiesService.getScriptProperties().getProperty(DAY_COUNT_PROP) || '');
+  return { today: today, n: s.indexOf(today + ':') === 0 ? Number(s.split(':')[1]) || 0 : 0 };
+}
+function dayRoom_() { return dayCount_().n < dayMax_(); }
+function dayAdd_() {
+  var c = dayCount_();
+  PropertiesService.getScriptProperties().setProperty(DAY_COUNT_PROP, c.today + ':' + (c.n + 1));
 }
 
 // 一度だけ手で実行：5分ごとのトリガーを入れる（二重には入れない）
