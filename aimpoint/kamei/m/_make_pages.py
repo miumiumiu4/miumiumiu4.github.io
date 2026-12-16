@@ -2,6 +2,7 @@
 1人ずつ PEOPLE に足す。ページは <KEY>/index.html、音声は mp3/<KEY>.mp3（波は python3 ../_make_levels.py と同じ作り方で mp3/<KEY>.json）。
 KEY は推測できない12文字。台本は /mnt/project-files/kamei-follow/mendan/<人>_audio/ と、さとぴーのGoogleドキュメント。
 LOG_URL は _mendan_audio.gs をウェブアプリにしたURL（聞いた記録と「今日の質問」の返事を受け取り、質問が来たらさとぴーにメールで知らせる）。"""
+import sys
 from pathlib import Path
 LOG_URL = "https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IPE8F-il1kbgsmfKBSDFtWyEzjb0l857Zf0l73c/exec"   # ウィルが _mendan_audio.gs をデプロイしたら、ここに入れて作り直す
 PEOPLE = {
@@ -32,15 +33,26 @@ PEOPLE = {
   ("0zitaqfza9kk", "面談は明日です", "行き先が決まると、今日やることが見える", "1月に始めるなら、いつまでに、何を決めればいいのか。"),
   ("9pw5bh9myaxh", "今日は面談の日です", "今日は、何も準備しなくていい", "この2週間の質問から、いちばん聞きたいものを1つだけ。ここに書いておいていただければ、今日はそこから始めます。"),
  ]},
+ # 面談のあと（12/16夜〜12/24朝）の音声。"words" はこの人のページだけ文言を替える。できた日から1本ずつ足す
+ "suzuki-1224": {"name": "鈴木", "sub": "毎日3分", "span": "今日の3分", "meet": "12月24日（木）10:00〜", "words": {
+   "面談の日まで、": "24日のミーティングまで、", "面談の日に、ここからお話しします。": "24日のミーティングは、ここからお話を始めます。",
+   "面談：<b>{{MEET}}</b>（Zoom。入り方は、ご予約のときのメールにあります）": "ミーティング：<b>{{MEET}}</b>（Zoom）"}, "days": [
+  ("yb3rjehkvaa4", "24日のミーティングまであと8日", "体重計で、身長は測れない", "最初に右腕として任せたいのは、どんな人ですか？　前の会社で、一緒にいてうまくいった人の顔を思い浮かべて、1行で書いてみてください。"),
+ ]},
 }
+ONLY = set(sys.argv[1:])   # python3 _make_pages.py <KEY> … でそのページだけ作る（公開済みのページは ?v= などを直接直してあるので、全部は作り直さない）
 TPL = Path(__file__).with_name("_template.html").read_text(encoding="utf-8")
 def esc(s): return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 n = 0
 for pid, p in PEOPLE.items():
     for i, (key, cd, title, q) in enumerate(p["days"], 1):
+        if ONLY and key not in ONLY: continue
         d = Path(__file__).parent / key
         d.mkdir(exist_ok=True)
         h = TPL
+        for a, b in p.get("words", {}).items():
+            assert a in h, a
+            h = h.replace(a, b)
         for k, v in {"{{NAME}}": esc(p["name"]), "{{MEET}}": esc(p["meet"]), "{{NN}}": f"{i:02d}", "{{N}}": str(i), "{{CD}}": esc(cd),
                      "{{TITLE}}": esc(title), "{{Q}}": esc(q), "{{KEY}}": key, "{{PID}}": pid, "{{SUB}}": p["sub"], "{{SPAN}}": p["span"]}.items():
             h = h.replace(k, v)
