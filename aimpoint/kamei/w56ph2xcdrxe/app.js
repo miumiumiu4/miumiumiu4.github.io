@@ -14,7 +14,7 @@ var FULLON=!!window.KAIWA_FULL||QS.get("full")==="1";
 function isEntry(id){return id==="q0"||id==="qc"||id==="qf"||id==="qf2"}
 var MIDSNAP=null;   /* 12/1：途中まで見た端末も、まず入口（はい／いいえ）から。続きの場所はここに取っておく */
 function qd(qid){var q=Q[qid];if(!q.same)return q;var b=Q[q.same];
-  return{r:q.r,t:b.t,line:b.line,o:q.o.map(function(o){var x=b.o[o[0]];return[x[0],o[1],x[2]]})}}
+  return{r:q.r,t:b.t,line:b.line,o:q.o.map(function(o){var x=b.o[o[0]];return[x[0],o[1],o[2]!=null?o[2]:x[2]]})}}
 /* タイプの答え（12/16）：質問1〜5の印 A〜D。フルコース（u）を先に、無ければ3分ダッシュ（t） */
 function typeAns(){var a="";for(var n=1;n<=5;n++){var c=S.code["u"+n]||S.code["t"+n];if(/^[ABCD]$/.test(c||""))a+=n+c}return a}
 function typeNote(a){if(!a)return"";var k={};a.replace(/[1-5]([ABCD])/g,function(_,c){k[c]=(k[c]||0)+1});
@@ -126,11 +126,11 @@ function choose(qid,i){var o=qd(qid).o[i],go=o[1];
   if(go==="v3"&&window.KAIWA_V3){save();var u=window.KAIWA_V3+"?from=dash"+(S.code.q2?"&w="+S.code.q2:"")+(S.code.f2?"&n="+S.code.f2:"")+(typeAns()?"&ty="+typeAns():"")+(QS.get("k")?"&k="+encodeURIComponent(QS.get("k").slice(0,12)):"")+(TEST?"&test=1":"");location.href=u;return}   /* 12/6 面談前決着メソッド v3 へ */
   if(go==="soon"){var s=ov.querySelector(".soon");if(!s){s=document.createElement("p");s.className="soon";ov.appendChild(s)}s.textContent="「"+o[0]+"」は準備中です";save();bar();return}
   if(go==="stop"){ov.textContent="";var p=document.createElement("p");p.className="qt";p.textContent="いつでもこのページから見られます";ov.appendChild(p);S.at="stop";save();bar();return}
-  var r=parse(go),clips=r.clips.filter(function(c){return!(c.skip&&seen(c.id))}).map(function(c){return c.id});
+  var r=parse(go),clips=r.clips.filter(function(c){return!(c.skip&&seen(c.id))&&c.id.indexOf("{")<0}).map(function(c){return c.id});
   if(Q[r.then].r!==S.route&&!isEntry(qid)){S.pos=S.pos||{};S.pos[S.route]={at:qid,chain:[],ci:0,then:"",t:0,last:S.last}}
   S.route=Q[r.then].r;
   if(!clips.length){S.at=r.then;save();ask(r.then);bar();return}
-  S.chain=clips;S.ci=0;S.then=r.then;start(clips[0],true)}
+  S.chain=clips;S.ci=0;S.then=r.then;start(clips[0],true)}   /* 印がまだ無い動画（{f1} のまま）は流さない：入れ替え前に途中まで見ていた端末のため */
 
 /* ---- 動画を始める（押した指の動きの中で play を呼ぶ＝iPhoneでも音が出る） ---- */
 var sb=null;
