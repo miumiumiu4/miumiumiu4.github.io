@@ -15,6 +15,10 @@ function isEntry(id){return id==="q0"||id==="qc"||id==="qf"||id==="qf2"}
 var MIDSNAP=null;   /* 12/1：途中まで見た端末も、まず入口（はい／いいえ）から。続きの場所はここに取っておく */
 function qd(qid){var q=Q[qid];if(!q.same)return q;var b=Q[q.same];
   return{r:q.r,t:b.t,line:b.line,o:q.o.map(function(o){var x=b.o[o[0]];return[x[0],o[1],x[2]]})}}
+/* タイプの答え（12/16）：質問1〜5の印 A〜D。フルコース（u）を先に、無ければ3分ダッシュ（t） */
+function typeAns(){var a="";for(var n=1;n<=5;n++){var c=S.code["u"+n]||S.code["t"+n];if(/^[ABCD]$/.test(c||""))a+=n+c}return a}
+function typeNote(a){if(!a)return"";var k={};a.replace(/[1-5]([ABCD])/g,function(_,c){k[c]=(k[c]||0)+1});
+  return"タイプ："+Object.keys(k).sort().map(function(c){return c+"が"+k[c]}).join("、")+"（"+a.replace(/([1-5])/g," 質問$1").trim()+"）"}
 function lab(qid){var i=S.ans[qid];return typeof i==="number"&&Q[qid]?qd(qid).o[i][0]:""}
 /* 行き先の文字 → {clips:[{id,skip}],then} か {sp:"book"} */
 function parse(go){if(Q[go])return{clips:[],then:go};var m=go.split(">");if(m.length<2)return{sp:go};
@@ -78,7 +82,7 @@ function len(id){if(LEN[id]!=null)return cutOf(id)||LEN[id];var m=id.match(/^(.*
   return a.length?a.reduce(function(x,k){return x+LEN[k]},0)/a.length:0}
 function seen(id){return S.seen.indexOf(id)>=0}
 function restQ(qid,depth){depth=depth||0;if(!Q[qid]||depth>12)return 0;if(qid===M[Q[qid].r].end)return 0;var sum=0,n=0;
-  qd(qid).o.forEach(function(x){var p=parse(x[1]);if(p.sp)return;n++;sum+=p.clips.reduce(function(a,c){return a+(c.skip&&seen(c.id)?0:len(c.id))},0)+restQ(p.then,depth+1)});
+  var dup={};qd(qid).o.forEach(function(x){if(dup[x[1]])return;dup[x[1]]=1;var p=parse(x[1]);if(p.sp)return;n++;sum+=p.clips.reduce(function(a,c){return a+(c.skip&&seen(c.id)?0:len(c.id))},0)+restQ(p.then,depth+1)});
   return n?sum/n:0}
 function route(){return Q[S.at]?Q[S.at].r:S.route||"dash"}
 function bar(){var r=route(),rem,t=0;
@@ -93,7 +97,7 @@ function bar(){var r=route(),rem,t=0;
   $("left").textContent=rem>=15?"あと約"+Math.max(1,Math.round(rem/60))+"分":""}
 
 /* ---- 質問のテロップ（画面の動画の上。画面は動かない） ---- */
-function ask(qid){var q=qd(qid);ov.textContent="";var entry=isEntry(qid);ov.className="ov"+(entry?" full":"");ov.dataset.q=qid;
+function ask(qid){var q=qd(qid);ov.textContent="";var entry=isEntry(qid);ov.className="ov"+(entry?" full":"")+(/^[tu][1-5]$/.test(qid)?" tq":"");   /* tq＝タイプの質問：選ぶ文が長いので小さめ。はみ出しても上まで送れる */ov.dataset.q=qid;
   /* お店のキャラクター（しゃべらない）：入口は hello、最後の面談の質問は guts、ほかの質問は think */
   var hd=document.createElement("div");hd.className="qh";var ci=document.createElement("img");ci.className="chq";ci.alt="";
   ci.src="chara/"+(entry?"hello":qid===M[q.r].end?"guts":"think")+".svg";
@@ -119,7 +123,7 @@ function choose(qid,i){var o=qd(qid).o[i],go=o[1];
   if(go==="book"){if(BOOK){save();bar();booking();return}go="soon"}
   if(go==="mail"){if(LOG){save();bar();mailForm();return}go="soon"}
   if(go==="yt"&&M.YT){save();bar();ytOpen();return}
-  if(go==="v3"&&window.KAIWA_V3){save();var u=window.KAIWA_V3+"?from=dash"+(S.code.q2?"&w="+S.code.q2:"")+(S.code.f2?"&n="+S.code.f2:"")+(QS.get("k")?"&k="+encodeURIComponent(QS.get("k").slice(0,12)):"")+(TEST?"&test=1":"");location.href=u;return}   /* 12/6 面談前決着メソッド v3 へ */
+  if(go==="v3"&&window.KAIWA_V3){save();var u=window.KAIWA_V3+"?from=dash"+(S.code.q2?"&w="+S.code.q2:"")+(S.code.f2?"&n="+S.code.f2:"")+(typeAns()?"&ty="+typeAns():"")+(QS.get("k")?"&k="+encodeURIComponent(QS.get("k").slice(0,12)):"")+(TEST?"&test=1":"");location.href=u;return}   /* 12/6 面談前決着メソッド v3 へ */
   if(go==="soon"){var s=ov.querySelector(".soon");if(!s){s=document.createElement("p");s.className="soon";ov.appendChild(s)}s.textContent="「"+o[0]+"」は準備中です";save();bar();return}
   if(go==="stop"){ov.textContent="";var p=document.createElement("p");p.className="qt";p.textContent="いつでもこのページから見られます";ov.appendChild(p);S.at="stop";save();bar();return}
   var r=parse(go),clips=r.clips.filter(function(c){return!(c.skip&&seen(c.id))}).map(function(c){return c.id});
@@ -202,7 +206,7 @@ function booking(){ov.hidden=false;ov.textContent="";ov.className="ov bk";var c=
         if(!s[1].value.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e[1].value.trim())||p[1].value.replace(/\D/g,"").length<10){m.textContent="お名前・メールアドレス・携帯番号をご確認ください。";return}
         if(!REAL){m.textContent="確認用のため、予約は入りません。";ok.disabled=true;return}
         ok.disabled=true;m.textContent="日にちを、お取りしています…";
-        var note=["会話型の資料（"+M[route()].name+"）から","立場："+tb,"予想："+lab("q1"),"気になること："+(lab("f5")||lab("q2"))].join("／").slice(0,480);
+        var note=["会話型の資料（"+M[route()].name+"）から","立場："+tb,typeNote(typeAns()),"予想："+lab("q1"),"気になること："+(lab("f5")||lab("q2"))].filter(Boolean).join("／").slice(0,480);
         fetch(BOOK,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({type:"mendan",start:iso,name:(s[1].value.trim()+" "+g[1].value.trim()).trim(),email:e[1].value.trim(),phone:p[1].value.trim(),note:note+"／端末の番号："+SID,nick:"",src:(location.pathname+(FROM?"／"+FROM:"")).slice(0,200),test:TEST})})
           .then(function(r){return r.json()}).then(function(x){
             if(x&&x.ok){S.booked=x.when||(day+" "+time);save();track("予約した","面談",S.booked);body.textContent="";var gi=E("img","chdone");gi.src="chara/guts.svg";gi.alt="";body.appendChild(gi);body.appendChild(E("h4","","お話しする日が決まりました"));body.appendChild(E("p","msg",S.booked+"（オンライン・約60分）"));body.appendChild(E("p","","確認のメールと、Zoomの入り方をお送りしました。当日、お話しできるのを楽しみにしています。"));back.hidden=true;return}

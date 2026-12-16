@@ -67,6 +67,10 @@ var C5={
   D5:{v:TA,s:792,e:840,who:"田岡さん",res:"田岡さんは、地方でも不利はなく、組織ができあがる仕組みで広げています。"}};
 
 var DASH=QS.get("from")==="dash";
+/* タイプの答え（12/16）：資料ページの「あなたならどうする？」の印。?ty=1A3C5B の形。予約メモに「タイプ：Aが2、Cが1」で入れる */
+var TY=/^([1-5][ABCD]){1,5}$/.test(QS.get("ty")||"")?QS.get("ty"):"";
+function typeNote(){if(!TY)return"";var k={};TY.replace(/[1-5]([ABCD])/g,function(_,c){k[c]=(k[c]||0)+1});
+  return"タイプ："+Object.keys(k).sort().map(function(c){return c+"が"+k[c]}).join("、")+"（"+TY.replace(/([1-5])/g," 質問$1").trim()+"）"}
 var S={w:WORRY[QS.get("w")]?QS.get("w"):"",n:/^\d+$/.test(QS.get("n")||"")?QS.get("n"):"",a:{}};
 
 /* ---- 画面の部品 ---- */
@@ -193,7 +197,7 @@ function booking(){var c=E("div","bkc");feed.appendChild(c);down(c);
       ok.onclick=function(){if(!iso||!tb){m.textContent="日にち・時間・お立場を選んでください。";return}
         if(!s[1].value.trim()||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e[1].value.trim())||p[1].value.replace(/\D/g,"").length<10){m.textContent="お名前・メールアドレス・携帯番号をご確認ください。";return}
         ok.disabled=true;m.textContent="日にちを、お取りしています…";
-        var note=["面談前決着v3から","立場："+tb,"叶えたいこと："+WISH[S.a.wish],"なぜ："+S.a.why,"喜ぶ人："+S.a.happy,"人数："+(S.a.ninRaw==="0"?"まだ決めていない":S.n?S.n+"人（前回の答え）":NINL[S.a.nin]),"気になること："+(WORRY[S.w]||"")].join("／").slice(0,480);
+        var note=["面談前決着v3から","立場："+tb,typeNote(),"叶えたいこと："+WISH[S.a.wish],"なぜ："+S.a.why,"喜ぶ人："+S.a.happy,"人数："+(S.a.ninRaw==="0"?"まだ決めていない":S.n?S.n+"人（前回の答え）":NINL[S.a.nin]),"気になること："+(WORRY[S.w]||"")].filter(Boolean).join("／").slice(0,480);
         fetch(BOOK,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({type:"mendan",start:iso,name:(s[1].value.trim()+" "+g[1].value.trim()).trim(),email:e[1].value.trim(),phone:p[1].value.trim(),note:note+"／端末の番号："+SID+(KEYK?"／印："+KEYK:""),nick:"",src:(location.pathname+(FROM?"／"+FROM:"")).slice(0,200),test:TEST})})
           .then(function(r){return r.json()}).then(function(x){
             if(x&&x.ok){var when=x.when||(day+" "+time);track("予約した","面談",when);body.textContent="";var d=E("div","done"),gi=E("img");gi.src=GUTS;gi.alt="";d.appendChild(gi);body.appendChild(d);

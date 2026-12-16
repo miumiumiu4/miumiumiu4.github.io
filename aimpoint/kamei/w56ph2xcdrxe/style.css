@@ -93,3 +93,6 @@ header .left{white-space:nowrap;font-size:16px}
 body.ytmode main{padding-bottom:140px}
 body.ytmode #cap,body.ytmode #past,body.ytmode #tag{display:none!important}
 @media(max-width:340px){.ov .qt{font-size:18px}.ov .line{font-size:14px}.ov.full .chq{width:56px;height:56px}.ov button{min-height:48px;font-size:17px}header .cs{padding:0 8px;font-size:13px}}
+
+/* タイプの質問（12/16）：選ぶ文が長いので小さめに。はみ出したら上までスクロールできるよう、下寄せは margin-top:auto で */
+.ov.tq{justify-content:flex-start;gap:8px}.ov.tq>:first-child{margin-top:auto}.ov.tq .qt{font-size:19px}.ov.tq .line{font-size:13px}.ov.tq button{min-height:44px;font-size:15px;line-height:1.4;padding:7px 14px;border-radius:22px}
