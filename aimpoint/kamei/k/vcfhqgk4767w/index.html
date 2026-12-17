@@ -77,7 +77,7 @@ footer small{display:block;margin-top:8px;color:var(--muted);font-size:13px}
     <input class="bar" id="bar" type="range" min="0" max="1000" value="0" aria-label="再生位置">
     <div class="row"><span class="time" id="time">0:00 / -:--</span><button class="rate" id="rate" aria-label="再生速度">速度切替<b id="rv">1×</b></button></div>
   </div>
-    <audio id="a" preload="metadata" src="../mp3/vcfhqgk4767w.mp3?v=1797496833"></audio>
+    <audio id="a" preload="metadata" src="../mp3/vcfhqgk4767w.mp3?v=1797498675"></audio>
   <section class="qbox"><h2 id="qh">宿題</h2><p id="qa">夜の1行、決まらなかった商談の3行、商談で見えた社長の表情や声の調子。どれも、この欄から送ってください。</p>
     <textarea id="qt" maxlength="2000" aria-labelledby="qh" aria-describedby="qa" placeholder="ここに書いてください"></textarea>
     <button id="qs" type="button">送信する</button><p class="msg" id="qm" role="status"></p></section>
@@ -96,7 +96,7 @@ bar=document.getElementById('bar'),time=document.getElementById('time'),rate=doc
 var SIDE=16,GAP=9,bars=[],rest=[6,8,10,7,12,16,10,20,14,24,18,12,22,14,9,6];
 for(var i=0;i<SIDE*2+GAP;i++){var e=document.createElement('i');var k=i<SIDE?SIDE-1-i:i-SIDE-GAP;
  if(i>=SIDE&&i<SIDE+GAP){e.style.visibility='hidden'}else{bars.push({el:e,k:k});e.style.height=rest[k]+'px'}wave.appendChild(e)}
-var lv=null;fetch('../mp3/vcfhqgk4767w.json?v=1797496833').then(function(r){return r.ok?r.json():null}).then(function(j){lv=j}).catch(function(){});
+var lv=null;fetch('../mp3/vcfhqgk4767w.json?v=1797498675').then(function(r){return r.ok?r.json():null}).then(function(j){lv=j}).catch(function(){});
 function level(t){if(!lv||t<0)return 0;var i=Math.floor(t/lv.step);return i<lv.v.length?lv.v[i]:0}
 var raf=0;function tick(){var t=a.currentTime;bars.forEach(function(b){var v=level(t-b.k*0.06);var amp=1-b.k*0.03;b.el.style.height=(4+Math.max(0,v-22)/77*62*amp)+"px"});if(!a.paused)raf=requestAnimationFrame(tick)}
 function still(){cancelAnimationFrame(raf);bars.forEach(function(b){b.el.style.height=rest[b.k]+'px'})}
