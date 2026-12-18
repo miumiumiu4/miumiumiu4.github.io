@@ -7,7 +7,8 @@
 //   → setup() を1回 → デプロイ（ウェブアプリ・実行＝自分・アクセス＝全員）→ URL を _make_pages.py の LOG_URL に入れてページを作り直す。
 // 止めるとき：送信表の「送ってOK」のチェックを外す（その行は送られない）。全部止めるなら stopAll()。
 var TZ = 'Asia/Tokyo';
-var SEND = '送信表', REC = '記録', QS = '質問';
+var SEND = '送信表', REC = '記録', QS = '質問', NOTE = '1億達成ノート';
+var NOTE_HEAD = ['送った日時', '人', '本', 'KEY', '問1', '問2', '問3', '問4', '問5', 'メモ', 'テスト'];
 // 送信表の列：A人 B日 C送る日時 D宛先 E件名 F本文 G音声ページ H送ってOK I状態
 function ss_() { return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SS_ID')); }
 function sh_(n, head) {
@@ -48,7 +49,14 @@ function doPost(e) {
   try {
     var o = JSON.parse(e.postData.contents || '{}'), at = Utilities.formatDate(new Date(), TZ, 'yyyy/MM/dd HH:mm:ss');
     var p = String(o.p || '').slice(0, 40), day = Number(o.day) || 0;
-    if (o.t === 'q') {
+    if (o.t === 'note') {   // 12/19 寺本さん・毛利さん（1/6 ロードマップ作成会）の「1億達成ノート」：問い5つ＋メモ
+      var a = (o.a || []).slice(0, 5).map(function (x) { return String(x || '').slice(0, 1000); });
+      while (a.length < 5) a.push('');
+      var memo = String(o.memo || '').slice(0, 3000);
+      sh_(NOTE, NOTE_HEAD).appendRow([at, p, day, String(o.key || '').slice(0, 20)].concat(a, [memo, o.st ? 'テスト' : '']));
+      if (!o.st) MailApp.sendEmail(Session.getEffectiveUser().getEmail(), '【1億達成ノート】' + p + ' から届きました（' + day + '本目）',
+        a.map(function (x, i) { return '問' + (i + 1) + '：' + x; }).join('\n') + '\n\nメモ：' + memo + '\n\n（1/6 ロードマップ作成会の予習音声のページから。送信表の「1億達成ノート」タブにも入っています）');
+    } else if (o.t === 'q') {
       var text = String(o.text || '').slice(0, 2000);
       sh_(QS).appendRow([at, p, day, text]);
       if (!o.st) MailApp.sendEmail(Session.getEffectiveUser().getEmail(), '【面談前の音声】' + p + ' さんから質問が届きました（' + day + '日目）',
