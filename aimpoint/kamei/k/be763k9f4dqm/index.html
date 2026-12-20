@@ -120,7 +120,7 @@ function id(o){return o.page+'_'+(o.u||o.uid)}
 function send(o){try{fetch(EP,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(){var m=lq(),x=m[id(o)];if(x&&x.played<=o.played&&(!x.done||o.done)){delete m[id(o)];ls(QK,JSON.stringify(m))}}).catch(function(){})}catch(e){}}
 function flush(){var m=lq();Object.keys(m).forEach(function(k){send(m[k])})}
 function rec(last){var dur=a.duration;if(isFinite(dur)&&dur)LT.u=Math.round(dur);else dur=LT.u;ls(LK,JSON.stringify(LT));savedP=sentP=LT.p;if(!dur||LT.p<1)return;
- var o={kind:'listen',series:TS?'テスト':'Kindle本の読み上げ（確認用）',page:'be763k9f4dqm',who:'',name:U?'':'端末 '+UID,u:U,uid:UID,day:'1章お試し',played:Math.round(LT.p),pos:Math.round(LT.m),dur:Math.round(dur),done:LT.d};
+ var o={kind:'listen',series:TS?'テスト':'Kindle本の読み上げ（確認用）',page:'be763k9f4dqm',who:'',name:U?'':'端末 '+UID,u:U,uid:UID,day:'1',played:Math.round(LT.p),pos:Math.round(LT.m),dur:Math.round(dur),done:LT.d};
  if(last)o.last=1;var m=lq();m[id(o)]=o;ls(QK,JSON.stringify(m));send(o)}
 a.addEventListener('timeupdate',function(){var c=a.currentTime,w=Date.now();if(lastT!==null&&!a.paused&&!a.seeking){var d=c-lastT;if(d>0&&d<=(w-lastW)/1000*Math.max(1,a.playbackRate)+1.5)LT.p+=d}lastT=c;lastW=w;if(c>LT.m)LT.m=c;if(isFinite(a.duration)&&a.duration&&c>=a.duration-0.5)LT.d=1;if(LT.p-sentP>=30)rec();else if(LT.p-savedP>=5){ls(LK,JSON.stringify(LT));savedP=LT.p}});
 a.addEventListener('seeked',function(){lastT=a.currentTime;lastW=Date.now()});
