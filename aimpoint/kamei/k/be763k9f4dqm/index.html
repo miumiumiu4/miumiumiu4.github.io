@@ -54,6 +54,7 @@ footer a{color:var(--text);text-decoration:none;font-size:18px;font-weight:700;b
 footer a:hover{color:var(--blue)}
 footer small{display:block;margin-top:8px;color:var(--muted);font-size:13px}
 clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.rates{display:flex;gap:6px;margin-top:12px}.rates .rate{flex:1;padding:8px 0;font-size:16px}.rates .rate.on{background:var(--blue2);border-color:var(--blue);font-weight:800}
 </style>
 </head>
 <body>
@@ -68,7 +69,8 @@ clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 
       <button class="play" id="play" aria-label="再生"><svg viewBox="0 0 24 24" id="ico"><path d="M8 5l12 7-12 7z"/></svg></button>
     </div>
     <input class="bar" id="bar" type="range" min="0" max="1000" value="0" aria-label="再生位置">
-    <div class="row"><span class="time" id="time">0:00 / -:--</span><button class="rate" id="rate" aria-label="再生速度">速度切替<b id="rv">1×</b></button></div>
+    <div class="row"><span class="time" id="time">0:00 / -:--</span></div>
+    <div class="rates" id="rates" role="group" aria-label="再生速度"><button class="rate on" data-r="1">1倍</button><button class="rate" data-r="1.5">1.5倍</button><button class="rate" data-r="2">2倍</button><button class="rate" data-r="2.5">2.5倍</button><button class="rate" data-r="3">3倍</button></div>
   </div>
     <audio id="a" preload="metadata" src="../mp3/be763k9f4dqm.mp3?v=1797743551"></audio>
   <div class="note">
@@ -81,7 +83,7 @@ clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 
 <script>
 (function(){
 var a=document.getElementById('a'),play=document.getElementById('play'),ico=document.getElementById('ico'),panel=document.getElementById('panel'),
-bar=document.getElementById('bar'),time=document.getElementById('time'),rate=document.getElementById('rate'),rv=document.getElementById('rv'),wave=document.getElementById('wave');
+bar=document.getElementById('bar'),time=document.getElementById('time'),wave=document.getElementById('wave');
 // 波：声の大きさ（../mp3/<KEY>.json、0.05秒ごと 0〜99）に合わせて動く。真ん中から外へ、少し前の音が広がっていく形
 var SIDE=16,GAP=9,bars=[],rest=[6,8,10,7,12,16,10,20,14,24,18,12,22,14,9,6];
 for(var i=0;i<SIDE*2+GAP;i++){var e=document.createElement('i');var k=i<SIDE?SIDE-1-i:i-SIDE-GAP;
@@ -100,7 +102,7 @@ play.onclick=function(){if(!a.paused){a.pause();return}a.play()};
 a.addEventListener('timeupdate',draw);a.addEventListener('loadedmetadata',draw);
 bar.addEventListener('input',function(){seeking=true;bar.style.setProperty('--p',(bar.value/10)+'%');if(a.duration)time.textContent=f(bar.value/1000*a.duration)+' / '+f(a.duration)});
 bar.addEventListener('change',function(){if(a.duration)a.currentTime=bar.value/1000*a.duration;seeking=false});
-rate.onclick=function(){ri=(ri+1)%rates.length;a.playbackRate=rates[ri];rv.textContent=rates[ri]+'×'};
+var rb=document.querySelectorAll('#rates .rate');rb.forEach(function(b){b.onclick=function(){var r=parseFloat(b.getAttribute('data-r'));a.playbackRate=r;a.defaultPlaybackRate=r;rb.forEach(function(x){x.classList.toggle('on',x===b)})}});
 })();
 </script>
 <script>
