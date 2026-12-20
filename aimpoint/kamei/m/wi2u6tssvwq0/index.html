@@ -155,7 +155,7 @@ clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 
 var URL='https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IPE8F-il1kbgsmfKBSDFtWyEzjb0l857Zf0l73c/exec',P='渡邉さん',DAY=6,a=document.getElementById('a');
 function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
 function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-var qs=location.search;if(/[?&]staff=1/.test(qs))put('kamei_staff','1');if(/[?&]staff=0/.test(qs))put('kamei_staff','');var staff=get('kamei_staff')==='1';
+var staff=/[?&]staff=1(&|$)/.test(location.search); // テストは、そのとき開いたURLに ?staff=1 が付いている回だけ（端末には残さない・読まない）
 var dev=get('kamei_dev');if(!dev){dev=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);put('kamei_dev',dev)}
 var on=URL&&URL.indexOf('{{')!==0;
 function post(o){if(!on)return;o.p=P;o.day=DAY;o.d=dev;o.st=staff?1:0;o.ua=/\bLine\//i.test(navigator.userAgent)?'line':'other';var body=JSON.stringify(o),ok=false;
