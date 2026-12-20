@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ありがとうエアコンお掃除専門店 ご予約ページへ</title>
+<script>
+(function () {
+  var base = "https://miumiumiu4.github.io/arigatou-yoyaku/";
+  var ref = "";
+  try { ref = new URLSearchParams(location.search).get("ref") || ""; } catch (e) {}
+  ref = ref.replace(/[^A-Za-z0-9\-]/g, "").slice(0, 40);
+  var to = ref ? base + "?ref=" + encodeURIComponent(ref) : base;
+  location.replace(to);
+})();
+</script>
+<style>body{font-family:sans-serif;text-align:center;padding:3em 1em;color:#333}a{color:#0a7}</style>
+</head>
+<body>
+<p>ご予約ページへ移動しています。</p>
+<p><a id="go" href="https://miumiumiu4.github.io/arigatou-yoyaku/">移動しないときはこちら</a></p>
+<script>
+(function () {
+  var ref = "";
+  try { ref = new URLSearchParams(location.search).get("ref") || ""; } catch (e) {}
+  ref = ref.replace(/[^A-Za-z0-9\-]/g, "").slice(0, 40);
+  if (ref) document.getElementById("go").href = "https://miumiumiu4.github.io/arigatou-yoyaku/?ref=" + encodeURIComponent(ref);
+})();
+</script>
+</body>
+</html>
