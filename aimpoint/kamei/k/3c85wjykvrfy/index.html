@@ -131,5 +131,29 @@ b.onclick=function(){var v=t.value.trim();if(!v){say('ひとこと書いてか�
  .then(function(){b.disabled=false;t.readOnly=false})};
 })();
 </script>
+<script>
+// 聞いた記録と「1億達成ノート」を https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IPE8F-il1kbgsmfKBSDFtWyEzjb0l857Zf0l73c/exec へ送る（面談前の専用音声・_mendan_audio.gs の「記録」タブ。?staff=1 で開くとテスト印）
+(function(){
+var URL='https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IPE8F-il1kbgsmfKBSDFtWyEzjb0l857Zf0l73c/exec',P='かりんさん 予習3',DAY=3,a=document.getElementById('a');
+function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var qs=location.search;if(/[?&]staff=1/.test(qs))put('kamei_staff','1');if(/[?&]staff=0/.test(qs))put('kamei_staff','');var staff=get('kamei_staff')==='1';
+var dev=get('kamei_dev');if(!dev){dev=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);put('kamei_dev',dev)}
+var on=URL&&URL.indexOf('{{')!==0;
+function post(o){if(!on)return;o.p=P;o.day=DAY;o.d=dev;o.st=staff?1:0;o.ua=/\bLine\//i.test(navigator.userAgent)?'line':'other';var body=JSON.stringify(o),ok=false;
+ try{ok=navigator.sendBeacon&&navigator.sendBeacon(URL,new Blob([body],{type:'text/plain'}))}catch(e){}
+ if(!ok){try{fetch(URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:body})}catch(e){}}}
+post({t:'open'});
+var max=0,add=0,lastT=0,sentMax=-1;
+a.addEventListener('timeupdate',function(){var t=a.currentTime,d=t-lastT;if(!a.paused&&d>0&&d<3){add+=d;if(t>max)max=t}lastT=t});
+a.addEventListener('seeked',function(){lastT=a.currentTime});
+a.addEventListener('ended',function(){if(a.duration)max=a.duration;send()});
+function send(){if(add<0.5&&max===sentMax)return;post({t:'listen',max:Math.round(max),dur:Math.round(a.duration||0),add:Math.round(add)});add=0;sentMax=max}
+setInterval(function(){if(!a.paused)send()},15000);
+a.addEventListener('pause',send);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')send()});
+window.addEventListener('pagehide',send);
+})();
+</script>
 </body>
 </html>

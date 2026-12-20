@@ -339,6 +339,32 @@ input[aria-invalid=true]{border-color:#b3261e}
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden' && st && !a.paused) save(); });
 })();
 </script>
+<script>
+// 聞いた記録（研修・橋口家のページと同じ受け口）。実際に再生した秒だけ数える。人の見分けは ?u= の印、無ければ端末ごと。?test=1 を付けて開くとシリーズは「テスト」
+(function(){
+var a=document.getElementById('voiceAudio'),EP='https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYLul5zWF1WVB2gvu3EbNVSen6qQmT5k90yl8jKoN/exec',TS=/[?&]test=1(&|$)/.test(location.search),U=(location.search.match(/[?&]u=([A-Za-z0-9_-]{4,40})(&|$)/)||[])[1]||'',PK='gs_'+(TS?'t_':'');
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+var UID=ls(PK+'uid');if(!UID){UID=String(Math.random()).slice(2,14);ls(PK+'uid',UID)}
+var W=U||UID,LK=PK+'lt_gassyuku2027_'+W,QK=PK+'lq',LT;
+try{LT=JSON.parse(ls(LK))}catch(e){}if(!LT||typeof LT.p!=='number')LT={p:0,m:0,d:0};
+var lastT=null,lastW=0,sentP=LT.p,savedP=LT.p;
+// 届かなかった記録は残しておき、次にどの日のページを開いたときにも送り直す
+function lq(){try{return JSON.parse(ls(QK))||{}}catch(e){return {}}}
+function id(o){return o.page+'_'+(o.u||o.uid)}
+function send(o){try{fetch(EP,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(function(){var m=lq(),x=m[id(o)];if(x&&x.played<=o.played&&(!x.done||o.done)){delete m[id(o)];ls(QK,JSON.stringify(m))}}).catch(function(){})}catch(e){}}
+function flush(){var m=lq();Object.keys(m).forEach(function(k){send(m[k])})}
+function rec(last){var dur=a.duration;if(isFinite(dur)&&dur)LT.u=Math.round(dur);else dur=LT.u;ls(LK,JSON.stringify(LT));savedP=sentP=LT.p;if(!dur||LT.p<1)return;
+ var o={kind:'listen',series:TS?'テスト':'北海道合宿の応援音声',page:'gassyuku2027',who:'',name:U?'':'端末 '+UID,u:U,uid:UID,day:'応援音声',played:Math.round(LT.p),pos:Math.round(LT.m),dur:Math.round(dur),done:LT.d};
+ if(last)o.last=1;var m=lq();m[id(o)]=o;ls(QK,JSON.stringify(m));send(o)}
+a.addEventListener('timeupdate',function(){var c=a.currentTime,w=Date.now();if(lastT!==null&&!a.paused&&!a.seeking){var d=c-lastT;if(d>0&&d<=(w-lastW)/1000*Math.max(1,a.playbackRate)+1.5)LT.p+=d}lastT=c;lastW=w;if(c>LT.m)LT.m=c;if(isFinite(a.duration)&&a.duration&&c>=a.duration-0.5)LT.d=1;if(LT.p-sentP>=30)rec();else if(LT.p-savedP>=5){ls(LK,JSON.stringify(LT));savedP=LT.p}});
+a.addEventListener('seeked',function(){lastT=a.currentTime;lastW=Date.now()});
+a.addEventListener('pause',function(){if(!a.ended)rec(1)});
+a.addEventListener('ended',function(){LT.d=1;rec(1)});
+window.addEventListener('pagehide',function(){if(LT.p-sentP>=1)rec(1)});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){if(LT.p-sentP>=1)rec(a.paused?1:0)}else flush()});
+window.addEventListener('online',flush);flush();
+})();
+</script>
 <footer>北海道合宿 2027　主催：三浦公嗣</footer>
 
 <script>
