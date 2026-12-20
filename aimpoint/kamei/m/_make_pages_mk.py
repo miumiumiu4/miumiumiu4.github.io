@@ -1,6 +1,6 @@
 """村上先生ルート 説明会前の音声8本（全員共通・名前なし）の人ごと・本ごとのページ。_make_pages_rm.py と同じ型（_template_rm.html）。
 音声は共通：mp3/<mp3KEY>.mp3 と .json を3人のページで鳴らす。KEY は ~/claude/ever-offer/kamei-audio/murakami8/keys.json。
-記録は _mendan_audio.gs（v2・送信表の「記録」「1億達成ノート」タブ）：人＝「味田さん」「高橋さん」「近藤さん」、日＝本の番号。
+記録は _mendan_audio.gs（v2・送信表の「記録」「1億達成ノート」タブ）：人＝「味田さん」「古家さん」「矢嶌さん」「高橋さん」「渡邉さん」「平井さん」「近藤さん」、日＝本の番号。
 使い方: python3 _make_pages_mk.py <本> …（その本の、その人に届く分だけ作る）。台本・音声は ~/claude/ever-offer/kamei-audio/murakami8/"""
 import sys, json, re
 from pathlib import Path
@@ -10,8 +10,12 @@ LOG_URL = "https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IP
 V = 1
 # 人: (説明会の日時, 本→カウントダウンの文)
 PEOPLE = {
- "味田": ("12月20日（日）19:00〜（1時間ほど）", lambda n: "12月20日（日）19時の説明会まで あと1日" if n == 1 else "今夜19時から説明会です"),
+ "味田": ("12月20日（日）19:00〜（1時間ほど）", lambda n: "今夜19時から説明会です"),
+ "古家": ("12月20日（日）19:00〜（1時間ほど）", lambda n: "今夜19時から説明会です"),
+ "矢嶌": ("12月20日（日）19:00〜（1時間ほど）", lambda n: "今夜19時から説明会です"),
  "高橋": ("12月26日（土）20:00〜（1時間ほど）", lambda n: f"12月26日（土）20時の説明会まで あと{8 - n}日" if n < 8 else "今夜20時から説明会です"),
+ "渡邉": ("12月26日（土）20:00〜（1時間ほど）", lambda n: f"12月26日（土）20時の説明会まで あと{8 - n}日" if n < 8 else "今夜20時から説明会です"),
+ "平井": ("12月27日（日）15:00〜（1時間ほど）", lambda n: f"12月27日（日）15時の説明会まで あと{8 - n}日" if n < 8 else "本日15時から説明会です"),
  "近藤": ("日程は、これから一緒に決めさせてください", lambda n: "説明会の前にお届けしている音声です"),
 }
 TPL = Path(__file__).with_name("_template_rm.html").read_text(encoding="utf-8")
