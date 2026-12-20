@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>六日目「気持ちに点数をつけろ」｜弘一さんへ 毎朝の音声</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3ecdf;--paper2:#ebe2d0;--ink:#2b2622;--muted:#6f655a;--shu:#b8432f;--shu2:#9d3423;--gold:#b89a5e;--line:rgba(184,154,94,.55)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;-webkit-font-smoothing:antialiased}
+body{background:var(--paper) radial-gradient(rgba(120,100,70,.05) 1px,transparent 1.2px) 0 0/5px 5px;}
+.wrap{max-width:520px;margin:0 auto;min-height:100vh;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0));box-shadow:0 0 0 1px rgba(184,154,94,.25)}
+/* ファーストビュー */
+.hero{position:relative;aspect-ratio:4/4.3;overflow:hidden;background:#d9cfbd url('../img/kyoto.jpg') center top/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:22%;background:linear-gradient(180deg,rgba(243,236,223,0),var(--paper))}
+.hero .grp{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.2em;color:#4a3f34;z-index:2}
+.hero .grp span{background:rgba(243,236,223,.75);padding:3px 12px;border-radius:2px}
+.hero .to{position:absolute;top:44px;left:16px;writing-mode:vertical-rl;font-size:15px;font-weight:700;letter-spacing:.18em;color:#3a3029;background:rgba(243,236,223,.7);padding:10px 5px;border:1px solid var(--line);z-index:2}
+.hero h1{position:absolute;top:40px;right:14px;margin:0;writing-mode:vertical-rl;font-size:clamp(30px,9.4vw,44px);font-weight:800;line-height:1.25;letter-spacing:.12em;color:#221c18;text-shadow:0 0 10px rgba(250,245,235,.95),0 0 3px rgba(250,245,235,.95);z-index:2}
+.hero h1 em{font-style:normal;color:var(--shu)}
+main{padding:0 20px 28px}
+.day{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:-6px 0 6px;font-size:15px;color:var(--muted);position:relative;z-index:3}
+.day b{color:var(--shu);font-size:22px;font-weight:800;letter-spacing:.1em}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:6px 0 10px}
+h2.title{margin:0 0 14px;text-align:center;font-size:22px;line-height:1.55;font-weight:800}
+/* 再生 */
+.player{padding:8px 0 4px}
+.play{display:block;margin:0 auto 14px;width:92px;height:92px;border-radius:50%;border:0;cursor:pointer;background:var(--shu);box-shadow:0 0 0 4px var(--paper),0 0 0 6px var(--shu),0 6px 16px rgba(120,40,20,.25);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.play:active{transform:scale(.97)}
+.play svg{width:38px;height:38px;fill:#fff8ee}
+.bar{width:100%;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--shu) var(--p,0%),#d6ccbb var(--p,0%));outline:none;margin:6px 0 10px}
+.bar::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--shu);border:2px solid var(--paper)}
+.bar::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--shu);border:2px solid var(--paper)}
+.row{display:flex;justify-content:space-between;align-items:center}
+.time{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rate{font:inherit;font-size:14px;color:var(--shu);background:transparent;border:1px solid var(--shu);border-radius:999px;padding:5px 14px;cursor:pointer}
+a.quizbtn.hj{margin-top:10px;text-decoration:none;color:#fff8ee;background:var(--shu)}
+.quizbtn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;margin:20px 0 6px;padding:14px;font:inherit;font-size:17px;font-weight:800;color:var(--shu);background:rgba(255,250,242,.6);border:1.5px solid var(--shu);border-radius:999px;cursor:pointer;letter-spacing:.06em}
+/* 昨日の一歩・今日の一歩 */
+.yday,.step{margin:0 0 18px;padding:14px 14px 12px;border:1px solid var(--line);background:rgba(255,250,242,.7);border-radius:6px}
+.step{margin:14px 0 0}
+.yl{margin:0 0 6px;font-size:16px;font-weight:800;color:var(--shu);letter-spacing:.04em}
+.yt{margin:0 0 10px;font-size:15px;line-height:1.75}
+.step .yt{margin:0}
+.yb{display:flex;gap:10px}
+.yb button{flex:1;font:inherit;font-size:16px;font-weight:800;padding:10px;border-radius:999px;border:1.5px solid var(--shu);background:transparent;color:var(--shu);cursor:pointer}
+.yb button.sel{background:var(--shu);color:#fff8ee}
+.yr{margin:10px 0 0;font-size:14px;line-height:1.7;color:var(--muted)}
+.rec{margin:0 0 6px}
+/* 一覧 */
+.list h3{display:flex;align-items:center;gap:12px;margin:26px 0 8px;font-size:18px;font-weight:800;letter-spacing:.2em}
+.list h3::before,.list h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.list ol{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:3.6em 1fr auto;align-items:center;gap:8px;padding:12px 4px;border-bottom:1px solid rgba(184,154,94,.35);font-size:15px;line-height:1.5}
+.list li .n{color:var(--muted);font-size:14px;letter-spacing:.05em}
+.list li .t{font-weight:700}
+.list li .s{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right}
+.list li a{color:inherit;text-decoration:none;display:contents}
+.list li.past .s{color:var(--shu);font-weight:700}
+.list li.now{background:rgba(184,67,47,.09)}
+.list li.now .n,.list li.now .s{color:var(--shu);font-weight:700}
+.list li.future .t{color:#8b8075}
+.lock{display:inline-block;width:11px;height:13px;vertical-align:-1px;margin-left:4px}
+.note{margin:24px 0 0;padding:12px 14px;border:1px solid var(--line);font-size:12px;line-height:1.8;color:var(--muted);background:rgba(255,250,242,.5)}
+footer{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 26px}
+.deco{display:block;width:100%;height:40px;margin-top:16px;background:repeating-radial-gradient(ellipse at 50% 120%,transparent 0 7px,rgba(184,154,94,.35) 7px 8px);opacity:.7}
+/* クイズ */
+.qz{position:fixed;inset:0;z-index:20;background:var(--paper);display:none;overflow-y:auto}
+.qz.on{display:block}
+.qz .in{max-width:520px;margin:0 auto;padding:14px 18px 40px}
+.qz .top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:4px 0 10px}
+.qz .back{font:inherit;font-size:15px;color:var(--muted);background:none;border:0;cursor:pointer;padding:6px 2px}
+.qz .cnt{font-size:16px;font-weight:800;letter-spacing:.15em}
+.qz .sp{width:56px}
+.msg{display:flex;gap:10px;align-items:flex-start;margin:18px 0;animation:up .35s ease both}
+.msg .ic{flex:0 0 46px;height:46px;border-radius:50%;background:var(--shu);color:#fff8ee;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--gold)}
+.msg .bb{position:relative;flex:1;padding:12px 14px;background:#fffaf1;border:1px solid var(--line);border-radius:4px 14px 14px 14px;font-size:16px;line-height:1.75}
+.msg.ok .bb{background:#fbe9e2;border-color:rgba(184,67,47,.4)}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bb{flex:0 1 auto;background:var(--shu);color:#fff8ee;border:0;border-radius:14px 4px 14px 14px}
+.ch{display:grid;gap:10px;margin:8px 0 0 56px}
+.ch button{display:flex;gap:12px;align-items:center;text-align:left;font:inherit;font-size:16px;color:var(--ink);padding:12px 14px;background:rgba(255,250,242,.8);border:1px solid var(--line);border-radius:6px;cursor:pointer;line-height:1.5}
+.ch button i{flex:0 0 26px;height:26px;border-radius:50%;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13px;color:var(--muted)}
+.ch button.sel{background:var(--shu);border-color:var(--shu);color:#fff8ee}
+.ch button.sel i{border-color:#fff8ee;color:#fff8ee}
+.ch button:disabled{cursor:default}
+.next{display:block;margin:14px 0 0 auto;font:inherit;font-size:16px;font-weight:800;color:#fff8ee;background:var(--shu);border:0;border-radius:999px;padding:11px 26px;cursor:pointer}
+.qnote{margin:6px 0 2px 56px;padding:8px 12px;font-size:13px;line-height:1.7;color:var(--muted);border-left:2px solid var(--gold);background:rgba(255,250,242,.6)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+
+.ask{margin:18px 0 4px;padding:14px 14px 12px;border:1px solid var(--line);background:rgba(255,250,242,.75);border-radius:6px}
+.ask label{display:block;margin:0 0 6px;font-size:16px;font-weight:800;color:var(--shu);letter-spacing:.04em}
+.ask p{margin:0 0 8px;font-size:14px;line-height:1.7;color:var(--muted)}
+.ask textarea{display:block;width:100%;min-height:96px;padding:10px;border:1px solid var(--line);border-radius:6px;background:#fffdf8;color:var(--ink);font:inherit;font-size:16px;line-height:1.6;resize:vertical}
+.ask button{margin-top:10px;width:100%;padding:12px;border:0;border-radius:999px;background:var(--shu);color:#fff8ee;font:inherit;font-weight:800;font-size:16px;cursor:pointer;letter-spacing:.06em}
+.ask button:disabled{opacity:.55}
+.ask .am{margin:10px 0 0;font-size:14px;font-weight:700}.ask .am.ng{color:var(--shu2)}.ask .am.ok{color:#2f6b3a}
+.qz .qq{margin:22px 0 0;padding:14px;border:1px solid var(--line);background:rgba(255,250,242,.8);border-radius:6px}
+.qz .qq h4{margin:0 0 10px;font-size:17px;line-height:1.6}
+.qz .qq .ch{margin:0}
+.qz .res{margin:10px 0 0;font-size:15px;line-height:1.7;font-weight:700}
+.qz .res.ok{color:#2f6b3a}.qz .res.ng{color:var(--shu2)}
+.qz .done{margin:24px 0 0;padding:14px;text-align:center;font-size:16px;line-height:1.8;border:1px solid var(--shu);border-radius:6px;background:#fbe9e2}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="hero" aria-label="見出し">
+  <div class="grp"><span>ありがとうグループ</span></div>
+  <div class="to">弘一さんへ</div>
+  <h1>次の一手から<br>始まる朝</h1>
+</section>
+<main>
+  <div class="day"><b>六日目</b><span>12月26日（土）</span></div>
+  <div class="rule"></div>
+  <h2 class="title">気持ちに点数をつけろ</h2>
+  <div class="player">
+    <button class="play" id="play" aria-label="再生"><svg viewBox="0 0 24 24" id="ico"><path d="M8 5l12 7-12 7z"/></svg></button>
+    <input class="bar" id="bar" type="range" min="0" max="1000" value="0" aria-label="再生位置">
+    <div class="row"><span class="time" id="time">0:00 / -:--</span><button class="rate" id="rate" aria-label="再生速度">速度 <b id="rv">1×</b></button></div>
+  </div>
+  <audio id="a" preload="metadata" src="../mp3/cwhoozgmkm5r.mp3?v=1797777184"></audio>
+  <section class="ask" aria-label="分からなかった所">
+    <label for="qt" id="qh">分からなかった所</label>
+    <p>「ここが分からなかった」と思った所を、ひとことで。きれいな文章じゃなくて大丈夫です。なければ「なし」でも大丈夫です。三浦だけが読みます。</p>
+    <textarea id="qt" maxlength="2000" aria-labelledby="qh" placeholder="例：水道管のところ、よく分からない"></textarea>
+    <button id="qs" type="button">三浦に送る</button><p class="am" id="qm" role="status"></p>
+  </section>
+  <button class="quizbtn" id="qopen" type="button">聞き終わったら　復習（3問）　›</button>
+  <section class="list">
+    <h3>これまでの回</h3>
+    <ol><li class="past"><a href="../wlkfxdkdmef5/"><span class="n">一日目</span><span class="t">考えるのをやめた人から覚える</span><span class="s">聞き返す ›</span></a></li><li class="past"><a href="../t3v24p820uzz/"><span class="n">二日目</span><span class="t">たった一文が名刺に勝つ</span><span class="s">聞き返す ›</span></a></li><li class="past"><a href="../kydotxdzot9y/"><span class="n">三日目</span><span class="t">うまい店ほど、見つからない</span><span class="s">聞き返す ›</span></a></li><li class="past"><a href="../h2tihvp10j8x/"><span class="n">四日目</span><span class="t">自分の長所は他人の持ち物</span><span class="s">聞き返す ›</span></a></li><li class="past"><a href="../cc5hp5g45uf9/"><span class="n">五日目</span><span class="t">ほめ言葉を解体せよ</span><span class="s">聞き返す ›</span></a></li><li class="now"><span class="n">六日目</span><span class="t">気持ちに点数をつけろ</span><span class="s">この回</span></li></ol>
+  </section>
+  <div class="note">※こちらの音声は、弘一さんのためにお作りしたものです。録音・転載・第三者への共有や、SNS等への公開はご遠慮ください。</div>
+  <span class="deco" aria-hidden="true"></span>
+</main>
+<footer><p class="rec">より良い音声にするため、再生の記録を取っています。</p>© 2026 ありがとうグループ</footer>
+</div>
+
+<section class="qz" id="qz" aria-label="復習">
+  <div class="in">
+    <div class="top"><button class="back" id="qclose" type="button">‹ 戻る</button><div class="cnt">復習　3問</div><span class="sp"></span></div>
+    <div id="qlist"></div>
+  </div>
+</section>
+
+<script>
+(function(){
+var a=document.getElementById('a'),play=document.getElementById('play'),ico=document.getElementById('ico'),
+bar=document.getElementById('bar'),time=document.getElementById('time'),rate=document.getElementById('rate'),rv=document.getElementById('rv');
+var rates=[1,1.25,1.5,2,0.75],ri=0,seeking=false;
+function f(s){if(!isFinite(s))return'-:--';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function draw(){var d=a.duration||0,c=a.currentTime||0;time.textContent=f(c)+' / '+f(d);if(!seeking&&d){bar.value=Math.round(c/d*1000)}bar.style.setProperty('--p',(bar.value/10)+'%')}
+function icon(){ico.innerHTML=a.paused?'<path d="M8 5l12 7-12 7z"/>':'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';play.setAttribute('aria-label',a.paused?'再生':'一時停止')}
+play.onclick=function(){if(!a.paused){a.pause();return}a.play()};
+['play','pause','ended'].forEach(function(e){a.addEventListener(e,icon)});
+a.addEventListener('timeupdate',draw);a.addEventListener('loadedmetadata',draw);
+bar.addEventListener('input',function(){seeking=true;bar.style.setProperty('--p',(bar.value/10)+'%');if(a.duration)time.textContent=f(bar.value/1000*a.duration)+' / '+f(a.duration)});
+bar.addEventListener('change',function(){if(a.duration)a.currentTime=bar.value/1000*a.duration;seeking=false});
+rate.onclick=function(){ri=(ri+1)%rates.length;a.playbackRate=rates[ri];rv.textContent=rates[ri]+'×'};
+})();
+</script>
+<script>
+// 分からなかった所：届いたと返事が来たときだけ「受け取りました」と出す。書きかけはこの端末に残し、届いたら消す（面談前の専用音声 GAS の「質問」タブ）
+(function(){
+var t=document.getElementById('qt'),b=document.getElementById('qs'),m=document.getElementById('qm'),D='hk_cwhoozgmkm5r';
+try{t.value=localStorage.getItem(D)||''}catch(e){}
+t.addEventListener('input',function(){try{localStorage.setItem(D,t.value)}catch(e){}});
+function say(s,c){m.textContent=s;m.className='am '+c}
+b.onclick=function(){var v=t.value.trim();if(!v){say('ひとこと書いてから、押してください。','ng');t.focus();return}
+ b.disabled=true;t.readOnly=true;say('送っています…','');
+ fetch('https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IPE8F-il1kbgsmfKBSDFtWyEzjb0l857Zf0l73c/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:'q',p:'弘一さん 新6日目',day:6,text:v,st:/[?&]staff=1(&|$)/.test(location.search)?1:0})})
+ .then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){if(x.trim()!=='ok')throw 0;t.value='';try{localStorage.removeItem(D)}catch(e){}say('受け取りました！次の音声やZoomで拾いますね。','ok')})
+ .catch(function(){say('うまく送れませんでした。書いた内容は残っています。少し待って、もう一度押してください。','ng')})
+ .then(function(){b.disabled=false;t.readOnly=false})};
+})();
+</script>
+<script>
+// 復習3問
+(function(){
+var Q=[{"q": "出来事のあと、最初に反応するのは？", "c": ["考え", "体", "行動"], "a": 1}, {"q": "気持ちに0〜10の点数をつけると、どうなる？", "c": ["もっと腹が立つ", "少し離れたところから眺められるようになる"], "a": 1}, {"q": "我慢とはどういうこと？", "c": ["気持ちにふたをして、中にためること", "気持ちを受け止めること"], "a": 0}],L='ABCD',box=document.getElementById('qlist'),qz=document.getElementById('qz'),got=0,ans=0;
+Q.forEach(function(q,i){var d=document.createElement('div');d.className='qq';
+ var h=document.createElement('h4');h.textContent='Q'+(i+1)+'　'+q.q;d.appendChild(h);
+ var c=document.createElement('div');c.className='ch';var r=document.createElement('p');r.className='res';r.setAttribute('role','status');
+ q.c.forEach(function(s,j){var b=document.createElement('button');b.type='button';b.innerHTML='<i>'+L[j]+'</i><span></span>';b.lastChild.textContent=s;
+  b.onclick=function(){Array.prototype.forEach.call(c.children,function(x){x.disabled=true});b.classList.add('sel');ans++;
+   if(j===q.a){got++;r.className='res ok';r.textContent='○ 正解です！'}else{r.className='res ng';r.textContent='× 正解は「'+L[q.a]+' '+q.c[q.a]+'」です。'}
+   if(ans===Q.length){var e=document.createElement('div');e.className='done';e.textContent=got===Q.length?'3問とも正解！ばっちりです。今日の「やること」もお願いしますね。':'おつかれさまでした！'+got+'問正解。分からなかった所は、ページの入力欄にひとことどうぞ。';box.appendChild(e)}};
+  c.appendChild(b)});
+ d.appendChild(c);d.appendChild(r);box.appendChild(d)});
+document.getElementById('qopen').onclick=function(){qz.classList.add('on');qz.scrollTop=0};
+document.getElementById('qclose').onclick=function(){qz.classList.remove('on')};
+})();
+</script>
+<script>
+// 聞いた記録を面談前の専用音声 GAS の「記録」タブへ（「聞いた記録まとめ」に はじめて開いた・最後に聞いた・どこまで(秒/%)）。?staff=1 で開いた回だけテスト印
+(function(){
+var URL='https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IPE8F-il1kbgsmfKBSDFtWyEzjb0l857Zf0l73c/exec',P='弘一さん 新6日目',DAY=6,a=document.getElementById('a');
+function get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var staff=/[?&]staff=1(&|$)/.test(location.search);
+var dev=get('kamei_dev');if(!dev){dev=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);put('kamei_dev',dev)}
+function post(o){o.p=P;o.day=DAY;o.d=dev;o.st=staff?1:0;o.ua=/\bLine\//i.test(navigator.userAgent)?'line':'other';var body=JSON.stringify(o),ok=false;
+ try{ok=navigator.sendBeacon&&navigator.sendBeacon(URL,new Blob([body],{type:'text/plain'}))}catch(e){}
+ if(!ok){try{fetch(URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:body})}catch(e){}}}
+post({t:'open'});
+var max=0,add=0,lastT=0,sentMax=-1;
+a.addEventListener('timeupdate',function(){var t=a.currentTime,d=t-lastT;if(!a.paused&&d>0&&d<3){add+=d;if(t>max)max=t}lastT=t});
+a.addEventListener('seeked',function(){lastT=a.currentTime});
+a.addEventListener('ended',function(){if(a.duration)max=a.duration;send()});
+function send(){if(add<0.5&&max===sentMax)return;post({t:'listen',max:Math.round(max),dur:Math.round(a.duration||0),add:Math.round(add)});add=0;sentMax=max}
+setInterval(function(){if(!a.paused)send()},15000);
+a.addEventListener('pause',send);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')send()});
+window.addEventListener('pagehide',send);
+})();
+</script>
+</body>
+</html>
