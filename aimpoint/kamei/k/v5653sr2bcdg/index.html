@@ -122,7 +122,7 @@ t.addEventListener('input',function(){try{localStorage.setItem(D,t.value)}catch(
 function say(s,c){m.textContent=s;m.className='msg '+c}
 b.onclick=function(){var v=t.value.trim();if(!v){say('ひとこと書いてから、送ってください。','ng');t.focus();return}
  b.disabled=true;t.readOnly=true;say('送っています…','');
- fetch('https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IPE8F-il1kbgsmfKBSDFtWyEzjb0l857Zf0l73c/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:'q',p:'かりんさん 予習2',day:2,text:v,st:1})})
+ fetch('https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IPE8F-il1kbgsmfKBSDFtWyEzjb0l857Zf0l73c/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:'q',p:'かりんさん 予習2',day:2,text:v,st:(function(){try{return localStorage.getItem('kamei_staff')==='1'?1:0}catch(e){return 0}})()})})
  .then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){if(x.trim()!=='ok')throw 0;t.value='';try{localStorage.removeItem(D)}catch(e){}say('受け取りました！研修の前に読んでおきます','ok')})
  .catch(function(){say('うまく送れませんでした。書いた内容は残っています。少し待って、もう一度押してください。','ng')})
  .then(function(){b.disabled=false;t.readOnly=false})};
