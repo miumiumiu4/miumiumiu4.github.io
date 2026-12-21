@@ -114,6 +114,7 @@ function doPost(e) {
   var p;
   try { p = JSON.parse(e.postData.contents); } catch (err) { return ContentService.createTextOutput('ng'); }
   if (p.kind === 'consult') return consultNote_(p);
+  if (p.kind === 'bouei') return boueiLog_(p);
   var name = norm_(p.n), day = Math.floor(Number(p.day)), dev = String(p.d || '').replace(/[^a-z0-9]/gi, '').slice(0, 16);
   var dur = Math.min(Math.max(Number(p.dur) || 0, 0), 3600);
   var max = Math.min(Math.max(Number(p.max) || 0, 0), dur || 3600);
@@ -245,4 +246,37 @@ function consultNote_(p) {
     }
   } finally { lock.releaseLock(); }
   return ContentService.createTextOutput('ng');   // 招待の行がない（招待されていない）ときは書かない
+}
+
+// 個別相談のご案内の音声「頑張る人ほど、ブレーキも踏んでいる」（2026-12-21）：メールの ?k=（UTAGEの読者ごとの番号）で、だれが聞いたかを残す。
+// 毎朝3分の「記録」とは別のタブなので、ランキング・無料コンサルには入らない。?staff=1 と k=test は「テスト」の印が付く。
+var BOUEI = '個別相談の音声', BOUEI_HEAD = ['キー', '読者番号（k）', 'ニックネーム', '聞いた日（日本時間）', '一番先まで聞いた(秒)', '音声の長さ(秒)', '進み(%)', '聞いた合計(秒)', 'はじめて聞いた', '最後に聞いた', 'LINE内', '外部ブラウザ', '端末', 'テスト'];
+function boueiLog_(p) {
+  var k = String(p.k || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40), name = norm_(p.n), dev = String(p.d || '').replace(/[^a-z0-9]/gi, '').slice(0, 16);
+  var test = p.st ? 'テスト（staff）' : (k === 'test' ? 'テスト' : '');
+  if (!k && !name && !test) return ContentService.createTextOutput('ng');
+  var dur = Math.min(Math.max(Number(p.dur) || 0, 0), 3600), max = Math.min(Math.max(Number(p.max) || 0, 0), dur || 3600), add = Math.min(Math.max(Number(p.add) || 0, 0), 120);
+  var now = new Date(), today = fmt_(now, 'yyyy-MM-dd'), stamp = fmt_(now, 'yyyy/MM/dd HH:mm:ss');
+  var key = (test ? 'test:' : '') + (k ? 'k:' + k : 'n:' + (name || dev).toLowerCase()) + '|' + today;
+  var lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    var sh = sheet_(BOUEI, BOUEI_HEAD), last = sh.getLastRow(), row = 0;
+    if (last >= 2) {
+      var keys = sh.getRange(2, 1, last - 1, 1).getValues();
+      for (var i = keys.length - 1; i >= 0; i--) if (keys[i][0] === key) { row = i + 2; break; }
+    }
+    if (!row) { sh.appendRow([key, k ? "'" + k : '', name, "'" + today, 0, 0, 0, 0, stamp, stamp, '', '', '', test]); row = sh.getLastRow(); }
+    var v = sh.getRange(row, 5, 1, 9).getValues()[0];
+    v[0] = Math.max(Number(v[0]) || 0, Math.round(max));
+    v[1] = Math.max(Number(v[1]) || 0, Math.round(dur));
+    v[2] = v[1] ? Math.min(100, Math.round(v[0] / v[1] * 100)) : 0;
+    v[3] = Math.round((Number(v[3]) || 0) + add);
+    v[5] = stamp;
+    if (p.ua === 'line') v[6] = '○'; else v[7] = '○';
+    var devs = String(v[8] || '').split(',').filter(String);
+    if (dev && devs.indexOf(dev) < 0 && devs.length < 5) devs.push(dev);
+    v[8] = devs.join(',');
+    sh.getRange(row, 5, 1, 9).setValues([v]);
+  } finally { lock.releaseLock(); }
+  return ContentService.createTextOutput('ok');
 }
