@@ -135,6 +135,21 @@ a.li:hover .t{color:var(--blue)}
 .list details summary::-webkit-details-marker{display:none}
 .rank .gift{margin:0 0 6px;text-align:center;font-size:14px;font-weight:700;color:#ffd54a}
 .rank .rsub{margin:-4px 0 8px;font-size:13px;opacity:.75}
+.qz{margin-top:22px;padding:22px 16px 18px}
+.qz h3{margin:0 0 4px;text-align:center;font-size:21px;font-weight:900;letter-spacing:.04em;text-shadow:0 0 14px rgba(47,184,255,.5)}
+.qz .sub{margin:0 0 12px;text-align:center;font-size:13px;color:var(--muted)}
+.qz .log{display:flex;flex-direction:column;gap:10px}
+.qz .msg{display:flex;gap:8px;align-items:flex-start}
+.qz .msg .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;background:radial-gradient(circle,#0b2a52,#041024);border:1px solid var(--blue);color:#e9f7ff}
+.qz .msg .bb{padding:9px 12px;border-radius:4px 14px 14px 14px;background:rgba(10,108,255,.18);border:1px solid var(--line);font-size:16px;line-height:1.7}
+.qz .msg.me{justify-content:flex-end}
+.qz .msg.me .bb{border-radius:14px 4px 14px 14px;background:rgba(255,213,74,.12);border-color:rgba(255,213,74,.5)}
+.qz .msg.ok .bb{border-color:#7ee0a0}
+.qz .ch{display:flex;flex-direction:column;gap:8px;margin:2px 0 2px 48px}
+.qz .ch button{font:inherit;font-size:16px;text-align:left;color:var(--text);padding:9px 12px;cursor:pointer;background:rgba(3,12,28,.9);border:1px solid var(--line);border-radius:6px}
+.qz .ch button:hover{border-color:var(--blue)}
+.qz .start{margin-top:12px;width:100%;font:inherit;font-size:18px;font-weight:800;color:#e9f7ff;padding:10px;cursor:pointer;border:1px solid var(--blue);background:linear-gradient(90deg,var(--blue2),var(--blue));clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.qz .small{margin:10px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
 </style>
 </head>
 <body>
@@ -152,6 +167,8 @@ a.li:hover .t{color:var(--blue)}
     <div class="row"><span class="time" id="time">0:00 / -:--</span><button class="rate" id="rate" aria-label="再生速度">速度切替<b id="rv">1×</b></button></div>
   </div>
   <audio id="a" preload="metadata" src="../mp3/9a6jjrc45mkg.mp3"></audio>
+  <div class="panel qz" id="qz" style="display:none"><h3>💬 大和の3問</h3><p class="sub">聞いたあとに1分。答えた人のランキングもあります</p><div class="log" id="qlog"></div>
+    <button class="start" id="qgo" type="button">大和の問題に答える</button><p class="small">答えはニックネームで記録します（ランキングのため）。予習の問いには正解はありません。</p></div>
   <div class="panel list" id="list"><h3>📚 音声の一覧</h3><p class="sub">もう一度聞いて、1月19日の準備に使ってください</p><div id="lpast"></div>
     <details><summary id="lsum">これからの音声を見る</summary><div id="lnext"></div></details></div>
   <div class="note">
@@ -279,6 +296,39 @@ a.addEventListener('timeupdate',draw);a.addEventListener('loadedmetadata',draw);
 bar.addEventListener('input',function(){seeking=true;bar.style.setProperty('--p',(bar.value/10)+'%');if(a.duration)time.textContent=f(bar.value/1000*a.duration)+' / '+f(a.duration)});
 bar.addEventListener('change',function(){if(a.duration)a.currentTime=bar.value/1000*a.duration;seeking=false});
 rate.onclick=function(){ri=(ri+1)%rates.length;a.playbackRate=rates[ri];rv.textContent=rates[ri]+'×'};
+})();
+</script>
+<script>
+// 会話型の問題（復習＝正解あり／予習＝正解なし）。答えは聞いた記録と同じ受け口へ（回答タブ）。1問目の答えだけ記録し、2回目以降は練習
+(function(){
+var Q=[{"id": "g2_01_r1", "q": "「コップの水」の話。自分のコップが空っぽだと、人はついどうしてしまう？", "c": ["人に水をどんどん分けてしまう", "相手に「ちょうだい」と求めてしまう", "コップを洗いたくなる"], "ok": 1, "yes": "正解！空っぽだと、認めてほしい、聞いてほしい、合わせてほしいって求めちゃうんだよね。だから、まず自分のコップを満たす。", "no": "おしい！答えは2番。空っぽだと、つい相手に「ちょうだい」と求めちゃう。だから順番は、まず自分を満たして、あふれた分を渡す、だよ。"}, {"id": "g2_01_r2", "q": "今日の一手。誰にも言わずに小さないいことをしたら、寝る前にどうする？", "c": ["オプチャで報告する", "布団の中で、心の中だけで「よくやった」と言う", "家族に自慢する"], "ok": 1, "yes": "正解！声に出さない、誰にも言わない。それが密室。誰も知らないけど自分だけは知っている、それが自信の正体だよ。", "no": "それだと自慢になって、効き目が消えちゃうんだって（パパ談）。答えは2番、布団の中で、心の中だけで「よくやった」。"}, {"id": "g2_01_p1", "q": "ここからは予習。「最近、悩みある？」と聞かれたら、あなたは何と答える？", "c": ["ない", "ちょっとある", "いっぱいある"], "ok": -1, "after": "どれを選んでも正解！その答え、紙のすみっこにメモしておいてね。1月19日、そのメモがちょっとおもしろいことになるらしいよ。答えは第2回で！"}];if(!Q||!Q.length)return;
+var EP='https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYLul5zWF1WVB2gvu3EbNVSen6qQmT5k90yl8jKoN/exec',TS=/[?&]test=1(&|$)/.test(location.search),ST=/[?&]staff=1(&|$)/.test(location.search),PAGE='9a6jjrc45mkg',DAY='1';
+var box=document.getElementById('qz'),log=document.getElementById('qlog'),go=document.getElementById('qgo');box.style.display='';
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+var SK='g2_qz_'+(TS?'t_':'')+PAGE,st;try{st=JSON.parse(ls(SK))}catch(e){}if(!st||!st.a)st={a:{},sent:{}};
+function save(){ls(SK,JSON.stringify(st))}
+function uid(){return ls('aimpoint_dev')||ls('g2_uid')||''}
+function nm(){return ls('aimpoint_name')||''}
+function post(q,j){if(EP.indexOf('http')!==0)return;var n=nm();
+ var d={series:TS?'テスト':(ST?'グルコン第2回までの朝の5分（スタッフ確認）':'グルコン第2回までの朝の5分'),page:PAGE,who:n,name:n||('端末 '+uid()),day:DAY,qid:q.id,choice:String(j+1),text:(q.ok>=0?(j===q.ok?'正解｜':'不正解｜'):'予習｜')+q.c[j],uid:uid(),mail:''};
+ try{fetch(EP,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(){st.sent[q.id]=1;save()}).catch(function(){})}catch(e){}}
+function resend(){Q.forEach(function(q){if(q.id in st.a&&!st.sent[q.id])post(q,st.a[q.id])})}
+function say(t,cls,who){var m=document.createElement('div');m.className='msg '+(cls||'');m.innerHTML=(who==='me'?'':'<div class="ic">大和</div>')+'<div class="bb"></div>';m.querySelector('.bb').textContent=t;log.appendChild(m);try{m.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}return m}
+var practice=false;
+function ask(i){if(i>=Q.length){fin();return}var q=Q[i];say((i+1)+'問目。'+q.q);var ch=document.createElement('div');ch.className='ch';
+ q.c.forEach(function(c,j){var b=document.createElement('button');b.type='button';b.textContent=(j+1)+'. '+c;b.onclick=function(){ch.remove();say(c,'me','me');
+  if(!practice&&!(q.id in st.a)){st.a[q.id]=j;save();post(q,j)}
+  var r=q.ok<0?q.after:(j===q.ok?q.yes:q.no);setTimeout(function(){say(r,q.ok>=0&&j===q.ok?'ok':'');setTimeout(function(){ask(i+1)},700)},450)};ch.appendChild(b)});
+ log.appendChild(ch)}
+function fin(){var ok=0,tot=0;Q.forEach(function(q){if(q.ok>=0){tot++;if(st.a[q.id]===q.ok)ok++}});
+ say(practice?'おつかれさま！練習はここまで。また明日の朝7時にね。':'ぜんぶ答えてくれて、ありがとう！復習は'+tot+'問中'+ok+'問正解。また明日の朝7時にね。','ok');
+ go.textContent='もう一度やってみる（練習・記録されません）';go.style.display=''}
+function start(){if(window.__needName&&window.__needName(start))return;go.style.display='none';log.innerHTML='';
+ practice=Q.every(function(q){return q.id in st.a});resend();
+ say(practice?'もう答えてくれてるね！練習でもう一回やってみよう。':(nm()?nm()+'さん、':'')+'おはよう！今日の音声から'+Q.length+'問いくよ。タップで答えてね。');setTimeout(function(){ask(0)},500)}
+go.onclick=start;
+if(Q.every(function(q){return q.id in st.a}))go.textContent='答えた内容を見る・もう一度やる';
+window.addEventListener('online',resend);resend();
 })();
 </script>
 </body>

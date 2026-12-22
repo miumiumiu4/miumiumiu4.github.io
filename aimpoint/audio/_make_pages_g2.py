@@ -9,13 +9,14 @@ KEYS = ["9a6jjrc45mkg", "3r773vwnzoy9", "4jd7ktonfb7x", "diacghndm12w", "vbt3k04
 LOG_URL = "https://script.google.com/macros/s/AKfycbx-ZoNE6ouWsx_Rn4HSwRQD4N0lECpzGKOvAZaa1Q9z2XrGClpx945BkN47Rdb0P7GJ/exec"
 REC_URL = "https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYLul5zWF1WVB2gvu3EbNVSen6qQmT5k90yl8jKoN/exec"
 UPTO = int(sys.argv[1]) if len(sys.argv) > 1 else len(TITLES)
+QZ = json.loads((Path(__file__).with_name("_quiz_g2.json")).read_text(encoding="utf-8")) if Path(__file__).with_name("_quiz_g2.json").exists() else {}
 TPL = Path(__file__).with_name("_template_g2.html").read_text(encoding="utf-8")
 for i, t in enumerate(TITLES, 1):
     if i > UPTO: break
     lst = json.dumps([{"n": j, "t": TITLES[j - 1], "k": KEYS[j - 1] if j <= i else ""} for j in range(1, len(TITLES) + 1)], ensure_ascii=False)
     html = (TPL.replace("{{LIST}}", lst).replace("{{SITE}}", "エイムポイント").replace("{{N}}", str(i)).replace("{{NN}}", f"{i:02d}")
             .replace("{{TITLE}}", t).replace("{{COURSE}}", "うぬぼれは密室で育てろ｜第2回までの朝の5分").replace("{{LOG_URL}}", LOG_URL)
-            .replace("{{REC_URL}}", REC_URL).replace("{{KEY}}", KEYS[i - 1]))
+            .replace("{{REC_URL}}", REC_URL).replace("{{QUIZ}}", json.dumps(QZ.get(str(i), []), ensure_ascii=False)).replace("{{QN}}", str(len(QZ.get(str(i), [])))).replace("{{KEY}}", KEYS[i - 1]))
     d = Path(__file__).parent / KEYS[i - 1]
     d.mkdir(exist_ok=True)
     (d / "index.html").write_text(html, encoding="utf-8")
