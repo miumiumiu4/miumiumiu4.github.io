@@ -310,7 +310,8 @@ function save(){ls(SK,JSON.stringify(st))}
 function uid(){return ls('aimpoint_dev')||ls('g2_uid')||''}
 function nm(){return ls('aimpoint_name')||''}
 function post(q,j){if(EP.indexOf('http')!==0)return;var n=nm();
- var d={series:TS?'テスト':(ST?'グルコン第2回までの朝の5分（スタッフ確認）':'グルコン第2回までの朝の5分'),page:PAGE,who:n,name:n||('端末 '+uid()),day:DAY,qid:q.id,choice:String(j+1),text:(q.ok>=0?(j===q.ok?'正解｜':'不正解｜'):'予習｜')+q.c[j],uid:uid(),mail:''};
+ // 聞いた記録と同じ形で送る：シリーズ「…（問題）」、ページ＝問題の番号＋_o（正解）/_x（不正解）/_p（予習）、再生した秒＝選んだ番号
+ var d={kind:'listen',series:(TS?'テスト（問題）':(ST?'グルコン第2回までの朝の5分（問題・スタッフ確認）':'グルコン第2回までの朝の5分（問題）')),page:q.id+(q.ok<0?'_p':(j===q.ok?'_o':'_x')),who:n,name:n||('端末 '+uid()),u:'',uid:uid(),day:DAY,played:j+1,pos:j+1,dur:3,done:1};
  try{fetch(EP,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).then(function(){st.sent[q.id]=1;save()}).catch(function(){})}catch(e){}}
 function resend(){Q.forEach(function(q){if(q.id in st.a&&!st.sent[q.id])post(q,st.a[q.id])})}
 function say(t,cls,who){var m=document.createElement('div');m.className='msg '+(cls||'');m.innerHTML=(who==='me'?'':'<div class="ic">大和</div>')+'<div class="bb"></div>';m.querySelector('.bb').textContent=t;log.appendChild(m);try{m.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}return m}
