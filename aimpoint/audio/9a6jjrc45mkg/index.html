@@ -305,7 +305,7 @@ var Q=[{"id": "g2_01_r1", "q": "「コップの水」の話。自分のコップ
 var EP='https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYLul5zWF1WVB2gvu3EbNVSen6qQmT5k90yl8jKoN/exec',TS=/[?&]test=1(&|$)/.test(location.search),ST=/[?&]staff=1(&|$)/.test(location.search),PAGE='9a6jjrc45mkg',DAY='1';
 var box=document.getElementById('qz'),log=document.getElementById('qlog'),go=document.getElementById('qgo');box.style.display='';
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-var SK='g2_qz_'+(TS?'t_':'')+PAGE,st;try{st=JSON.parse(ls(SK))}catch(e){}if(!st||!st.a)st={a:{},sent:{}};
+var SK='g2_qz_'+(TS?'t_'+((location.search.match(/[?&]qv=(\w+)/)||[0,''])[1])+'_':'')+PAGE,st;try{st=JSON.parse(ls(SK))}catch(e){}if(!st||!st.a)st={a:{},sent:{}};
 function save(){ls(SK,JSON.stringify(st))}
 function uid(){return ls('aimpoint_dev')||ls('g2_uid')||''}
 function nm(){return ls('aimpoint_name')||''}
