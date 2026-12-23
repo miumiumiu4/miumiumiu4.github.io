@@ -36,11 +36,20 @@ for a, b in rep.items():
     assert a in h, a; h = h.replace(a, b)
 lines_html = '  <section class="qbox" aria-label="当日使う言葉">\n    <h2>当日使う言葉（付せんに1枚ずつ）</h2>\n' + "\n".join(
     f'    <p class="hint"><b>{esc(t)}</b><br>{esc(l)}</p>' for t, l in LINES) + '\n  </section>\n'
-h = h.replace('  <section class="qbox nb"', lines_html + '  <section class="qbox nb"', 1)
+TERMS = [("期間", "3か月がおすすめ（季節がひとつ変わる長さ。冬から春になる頃まで）"),
+         ("回数と1回の時間", "今のコースと同じペース・同じ長さのまま。曜日と時間も今のまま"),
+         ("内容", "6回で作っている「私の取扱説明書」を、大宮スクールが本格的に動き出してからの毎日で使い、書き足していく時間"),
+         ("金額", "今のコースの1回あたりの金額 × 続ける回数（その場で値下げの約束はしない）"),
+         ("お支払いの方法", "今のコースで払ってもらった方法と同じ。分けて払う方法を用意できるなら一緒にのせる"),
+         ("始める日", "6回目が終わった次の回から、間を空けずに"),
+         ("いちばん上", "空けておく。当日、みのりさんの「3か月後の姿」をその場で書き込む")]
+terms_html = '  <section class="qbox" aria-label="続ける形の決め方">\n    <h2>続ける形の1枚の決め方（Zoomの前に紙1枚に書く）</h2>\n' + "\n".join(
+    f'    <p class="hint"><b>{esc(t)}</b><br>{esc(l)}</p>' for t, l in TERMS) + '\n  </section>\n'
+h = h.replace('  <section class="qbox nb"', terms_html + lines_html + '  <section class="qbox nb"', 1)
 qh = "\n".join(f'      <label class="ql" for="a{i}">{i}. {esc(q)}</label>\n      <input class="a" id="a{i}" type="text" autocomplete="off">' for i, q in enumerate(QS, 1))
 for k, v in {"{{QS}}": qh, "{{NAME}}": "のり子", "{{NN}}": "01", "{{N}}": "1", "{{CD}}": "12月24日（木）10:00のZoomの前に",
-             "{{TITLE}}": esc(TITLE), "{{KEY}}": KEY, "{{MP3}}": KEY, "{{V}}": "1", "{{PID}}": "則子さん 続ける提案",
-             "{{SUB}}": "", "{{SPAN}}": "約11分", "{{LOG_URL}}": LOG_URL, "{{MEET}}": ""}.items():
+             "{{TITLE}}": esc(TITLE), "{{KEY}}": KEY, "{{MP3}}": KEY, "{{V}}": "2", "{{PID}}": "則子さん 続ける提案",
+             "{{SUB}}": "", "{{SPAN}}": "約12分", "{{LOG_URL}}": LOG_URL, "{{MEET}}": ""}.items():
     h = h.replace(k, v)
 assert not re.search(r"\{\{[A-Z]", h)
 d = Path(__file__).parent / KEY; d.mkdir(exist_ok=True)
