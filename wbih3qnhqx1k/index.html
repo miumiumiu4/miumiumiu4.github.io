@@ -112,6 +112,10 @@
   ['src', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) {
     var v = (q.get(k) || '').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 40); if (v) pass.set(k, v);
   });
+  // Google広告のクリック番号（gclid など）もフォームへ渡す。これが無いと、広告のクリックと予約完了が結びつかない（2026-12-24）
+  ['gclid', 'gbraid', 'wbraid'].forEach(function (k) {
+    var v = (q.get(k) || '').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 150); if (v) pass.set(k, v);
+  });
   var formUrl = FORM_URL + (pass.toString() ? '?' + pass.toString() : '');
 
   // 計測：ページ表示・はい・いいえ・フォーム表示を dataLayer に積む（タグマネージャを入れたら拾える）
