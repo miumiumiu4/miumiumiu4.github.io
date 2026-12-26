@@ -7,7 +7,7 @@ W = Path.home() / "claude/ever-offer/kamei-audio/roadmap0106k"
 K = json.loads((W / "keys.json").read_text(encoding="utf-8"))
 LOG_URL = "https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IPE8F-il1kbgsmfKBSDFtWyEzjb0l857Zf0l73c/exec"
 MEET, V = "1月6日（水）19:30〜21:30", 1
-SPAN = {1: "朝の7分"}   # 本ごとの長さ
+SPAN = {1: "朝の7分", 2: "朝の5分", 3: "朝の5分", 4: "朝の4分", 5: "朝の4分", 6: "朝の4分", 7: "朝の3分", 8: "朝の5分", 9: "朝の3分", 10: "朝の4分", 11: "朝の3分"}   # 本ごとの長さ
 MP3_ONLY = {("平井", 1): "036c3pc1lzct"}   # この人のこの本だけ別の mp3（12/26 平井さん版：説明会当日 12/27 18時に届く言い方。音声の作業場 roadmap0106k_hirai1）
 TPL = Path(__file__).with_name("_template_rm.html").read_text(encoding="utf-8")
 def esc(s): return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
