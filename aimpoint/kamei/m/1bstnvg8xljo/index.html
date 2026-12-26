@@ -102,6 +102,9 @@ clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 
 .qbox .hint{margin:0 0 12px;font-size:14px;color:var(--muted)}
 .qbox .ql{display:block;margin:12px 0 6px;font-size:16px;line-height:1.6}
 .qbox input.a{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#06142b;color:var(--text);font:inherit;font-size:16px}
+/* 12/26 送信のようす（送っています・送れなかった） */
+.qbox .st{margin:12px 0 0;font-size:16px;line-height:1.7}
+.qbox .st.ng{padding:10px 12px;border:1px solid #ffb35c;border-radius:10px;color:#ffd9a8}
 .qbox .ans{margin:6px 0 4px;font-size:15px}
 .qbox .ans summary{cursor:pointer;color:var(--blue);padding:6px 2px}
 .qbox .ans p{margin:2px 0 0;padding:8px 12px;border-left:3px solid var(--blue);line-height:1.7}
@@ -146,6 +149,8 @@ clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 
       <button id="nbs" type="button">送る</button>
       <p class="ok" id="qok">お送りいただきありがとうございます。1月6日の地図づくりの材料にします。</p>
     </div>
+    <p class="st" id="nst" role="status" hidden></p>
+    <button id="nre" type="button" hidden>もう一度送る</button>
     <p class="meet">ロードマップ作成会：<b>1月6日（水）19:30〜21:30</b>（2時間）</p>
   </section>
   <div class="note">
@@ -179,8 +184,31 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 window.addEventListener('pagehide',send);
 var nbo=document.getElementById('nbo'),nbf=document.getElementById('nbf'),nbs=document.getElementById('nbs'),qok=document.getElementById('qok'),memo=document.getElementById('memo');
 nbo.onclick=function(){var o=nbf.hidden;nbf.hidden=!o;nbo.setAttribute('aria-expanded',o?'true':'false');nbo.textContent=o?'1億達成ノートを閉じる':'1億達成ノートを開く'};
+// 12/26 ノートの答えは、先に端末へ残してから送る。受け口がシートに入ったのを確かめて 'ok:番号' を返したら、端末から消して「ありがとう」を出す。
+// 返事が無い・違うときは 3秒・6秒・10秒あけて送り直す。それでもだめなら残しておき、次にどの本のページを開いたときも自動で送り直す（同じ番号はシートに1行だけ）
+var nst=document.getElementById('nst'),nre=document.getElementById('nre'),QK='kamei_noteq',mem=[],busy=false,pressed=false,lastSig='',WAIT=[3000,6000,10000];
+function getq(){try{var s=localStorage.getItem(QK),q=s?JSON.parse(s):mem;return Array.isArray(q)?q:mem}catch(e){return mem}}
+function setq(q){mem=q;try{if(q.length)localStorage.setItem(QK,JSON.stringify(q));else localStorage.removeItem(QK)}catch(e){}}
+function sig(o){return JSON.stringify([o.key,o.a,o.memo,o.st])}
+function say(s,ng){nst.textContent=s;nst.hidden=!s;nst.className=ng?'st ng':'st'}
+function sendNote(o){return new Promise(function(ok,ng){var c=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(c)c.abort();ng()},30000);
+ fetch(URL,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o),signal:c?c.signal:undefined}).then(function(r){return r.text()})
+ .then(function(x){clearTimeout(tm);if(x.trim()==='ok:'+o.id)ok();else ng()}).catch(function(){clearTimeout(tm);ng()})})}
+function flush(){if(!on||busy||!getq().length)return;busy=true;nre.hidden=true;go(0)}
+function go(n){var o=getq()[0];if(!o){done();return}
+ say(n?'うまく届かなかったので、送り直しています…（'+n+'回目）':pressed?'送っています…':'前に書いてくださった答えを、送り直しています…');
+ sendNote(o).then(function(){lastSig=sig(o);setq(getq().filter(function(x){return x.id!==o.id}));go(0)},
+ function(){if(n<WAIT.length)setTimeout(function(){go(n+1)},WAIT[n]);else fail()})}
+function done(){busy=false;nbs.disabled=false;if(pressed&&!nbf.hidden){say('');qok.style.display='block'}else say('前に書いてくださった答えを、お送りしました。ありがとうございます。');pressed=false}
+function fail(){busy=false;pressed=false;nbs.disabled=false;nre.hidden=false;say('うまく送れませんでした。もう一度送るボタンを押してください。書いてくださった答えは、この端末に残してあります。',true)}
+nre.onclick=function(){pressed=true;qok.style.display='none';flush()};
 nbs.onclick=function(){var as=[].map.call(document.querySelectorAll('input.a'),function(x){return x.value.trim()}),m=memo.value.trim();
- if(!m&&!as.some(function(x){return x}))return;nbs.disabled=true;post({t:'note',key:'1bstnvg8xljo',a:as,memo:m});qok.style.display='block';setTimeout(function(){nbs.disabled=false},3000)};
+ if(!m&&!as.some(function(x){return x}))return;
+ var o={t:'note',key:'1bstnvg8xljo',a:as,memo:m,p:P,day:DAY,d:dev,st:staff?1:0,ts:Date.now(),id:'n'+Math.random().toString(36).slice(2,10)+Date.now().toString(36)},q=getq(),g=sig(o);
+ if(g===lastSig&&!q.length){say('');qok.style.display='block';return} // 同じ答えはもう入っている
+ if(!q.some(function(x){return sig(x)===g})){q.push(o);setq(q)}
+ nbs.disabled=true;pressed=true;qok.style.display='none';if(busy)say('送っています…');flush()};
+flush();
 })();
 </script>
 <script>
