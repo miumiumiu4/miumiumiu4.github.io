@@ -8,6 +8,7 @@ K = json.loads((W / "keys.json").read_text(encoding="utf-8"))
 LOG_URL = "https://script.google.com/macros/s/AKfycbxReoXatqmQOrneqKgHcAos4yV2IPE8F-il1kbgsmfKBSDFtWyEzjb0l857Zf0l73c/exec"
 MEET, V = "1月6日（水）19:30〜21:30", 1
 SPAN = {1: "朝の7分"}   # 本ごとの長さ
+MP3_ONLY = {("平井", 1): "036c3pc1lzct"}   # この人のこの本だけ別の mp3（12/26 平井さん版：説明会当日 12/27 18時に届く言い方。音声の作業場 roadmap0106k_hirai1）
 TPL = Path(__file__).with_name("_template_rm.html").read_text(encoding="utf-8")
 def esc(s): return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 for n in map(int, sys.argv[1:]):
@@ -17,9 +18,9 @@ for n in map(int, sys.argv[1:]):
                    + (f'\n      <details class="ans"><summary>答えを見る</summary><p>{esc(x["a"])}</p></details>' if x["a"] else "") for i, x in enumerate(q["qs"], 1))
     cd = f"1月6日のロードマップ作成会まで あと{11 - n}日" if n < 11 else "今日はロードマップ作成会の当日です（19:30から）"
     for name in ("渡邉", "千葉", "古家", "平井"):
-        key, h = K[name][str(n)], TPL
+        key, h, m3 = K[name][str(n)], TPL, MP3_ONLY.get((name, n), mp3)
         for k, val in {"{{QS}}": qh, "{{NAME}}": name, "{{MEET}}": esc(MEET), "{{NN}}": f"{n:02d}", "{{N}}": str(n), "{{CD}}": cd, "{{TITLE}}": esc(q["title"]),
-                       "{{KEY}}": key, "{{MP3}}": mp3, "{{V}}": str(V), "{{PID}}": K[name]["pid"], "{{SUB}}": "毎朝", "{{SPAN}}": SPAN.get(n, "朝の5分"), "{{LOG_URL}}": LOG_URL}.items():
+                       "{{KEY}}": key, "{{MP3}}": m3, "{{V}}": str(V), "{{PID}}": K[name]["pid"], "{{SUB}}": "毎朝", "{{SPAN}}": SPAN.get(n, "朝の5分"), "{{LOG_URL}}": LOG_URL}.items():
             h = h.replace(k, val)
         assert not re.search(r"\{\{[A-Z]", h) and "寺本" not in h and "毛利" not in h
         d = Path(__file__).parent / key; d.mkdir(exist_ok=True)
