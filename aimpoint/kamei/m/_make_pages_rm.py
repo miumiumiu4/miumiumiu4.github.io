@@ -50,12 +50,29 @@ DAYS = {
      "「お客さんは忘れる」と聞いて、思い当たることはありますか？",
      "もしご自身のお客様リストが育ったら、どんなお知らせを届けたいですか？",
      "今日のお話で、1月6日に聞いてみたいことはありますか？"], 1),
+ # 8本目から：（問い, 答え）は復習。答えは「答えを見る」を押すと開く
+ 8: ("喧嘩の原因が商品になる", "l7doiwfpnp9t", "5nm14abyvrt1", "あと11日", [
+     ("【復習】ありがとうグループの始まりになった、埼玉のお母さんの一言は何でしたか？", "「トイレ掃除だけはやりたくない。家族の喧嘩の原因になる」"),
+     ("【復習】「事業とは、◯◯の解決」。◯◯に入る言葉は何でしたか？", "困りごと"),
+     ("【復習】三浦が毎年届けたいのは、1年間で何世帯でしたか？", "1,000万世帯"),
+     "身の回りで聞いたことがある、「これ、誰かやってくれないかな」という困りごとは何ですか？",
+     "今日のお話で、1月6日に聞いてみたいことはありますか？"], 1),
+ 9: ("人は運より数で集まる", "ly4ns4e352j7", "xsv7ogk11lxf", "あと10日", [
+     ("【復習】人が集まるかどうかを決める3つは、「募集を出し続けること」「口コミ」と、あと1つは何でしたか？", "時期"),
+     ("【復習】人が動きやすいのは、何月から何月でしたか？", "1月から4月"),
+     ("【復習】面接で正直に伝えておくのは、どんなことでしたか？", "忙しい時期と静かな時期があること"),
+     "これまでに、「この人と一緒に働けてよかった」と思えた人は、どんな人でしたか？",
+     "今日のお話で、1月6日に聞いてみたいことはありますか？"], 1),
 }
 TPL = Path(__file__).with_name("_template_rm.html").read_text(encoding="utf-8")
 def esc(s): return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 for n in map(int, sys.argv[1:]):
     title, kt, km, cd, qs, v = DAYS[n]
-    qh = "\n".join(f'      <label class="ql" for="a{i}">{i}. {esc(q)}</label>\n      <input class="a" id="a{i}" type="text" autocomplete="off">' for i, q in enumerate(qs, 1))
+    def item(i, q):
+        q, ans = q if isinstance(q, tuple) else (q, None)
+        h = f'      <label class="ql" for="a{i}">{i}. {esc(q)}</label>\n      <input class="a" id="a{i}" type="text" autocomplete="off">'
+        return h + (f'\n      <details class="ans"><summary>答えを見る</summary><p>{esc(ans)}</p></details>' if ans else "")
+    qh = "\n".join(item(i, q) for i, q in enumerate(qs, 1))
     for name, key in (("寺本", kt), ("毛利", km)):
         h = TPL
         for k, val in {"{{QS}}": qh, "{{NAME}}": name, "{{MEET}}": esc(MEET), "{{NN}}": f"{n:02d}", "{{N}}": str(n),
