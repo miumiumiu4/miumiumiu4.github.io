@@ -169,7 +169,7 @@ a.li:hover .t{color:var(--blue)}
     <input class="bar" id="bar" type="range" min="0" max="1000" value="0" aria-label="再生位置">
     <div class="row"><span class="time" id="time">0:00 / -:--</span><button class="rate" id="rate" aria-label="再生速度">速度切替<b id="rv">1×</b></button></div>
   </div>
-  <audio id="a" preload="metadata" src="../mp3/{{KEY}}.mp3"></audio>
+  <audio id="a" preload="metadata" src="../mp3/{{KEY}}.mp3{{V}}"></audio>
   <div class="panel qz" id="qz" style="display:none"><h3>💬 {{QHEAD}}</h3><p class="sub">聞いたあとに1分。答えた人のランキングもあります</p><div class="log" id="qlog"></div>
     <button class="start" id="qgo" type="button">大和の問題に答える</button><p class="small">答えはニックネームで記録します（ランキングのため）。予習の問いには正解はありません。{{QNOTE}}</p></div>
   <div class="panel list" id="list"><h3>📚 音声の一覧</h3><p class="sub">もう一度聞いて、1月19日の準備に使ってください</p><div id="lpast"></div>

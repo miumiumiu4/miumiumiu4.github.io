@@ -11,8 +11,8 @@ REC_URL = "https://script.google.com/macros/s/AKfycbynBtX-TYDd1fjN02duC4REIolLYL
 ONLY = int(sys.argv[sys.argv.index("--only") + 1]) if "--only" in sys.argv else 0
 UPTO = ONLY or (int(sys.argv[1]) if len(sys.argv) > 1 else len(TITLES))
 # 日ごとに変える言葉（28日目は第2回の当日）。{n} は問題の数
-WORDS = {"QHEAD": "大和の{n}問", "QNOTE": "", "HELLO": "おはよう！今日の音声から'+Q.length+'問いくよ。タップで答えてね。", "THX": "ぜんぶ答えてくれて、", "BYE": "また明日の朝7時にね。"}
-W28 = {"QHEAD": "大和の3問＋予習の問い", "QNOTE": "書いてくれたひとことは、今夜の第2回の材料にします。", "HELLO": "おはよう！復習を3問と、予習の問いを1ついくよ。", "THX": "答えてくれて、", "BYE": "今夜8時、第2回で会おうね。"}
+WORDS = {"V": "", "QHEAD": "大和の{n}問", "QNOTE": "", "HELLO": "おはよう！今日の音声から'+Q.length+'問いくよ。タップで答えてね。", "THX": "ぜんぶ答えてくれて、", "BYE": "また明日の朝7時にね。"}
+W28 = {"V": "?v=2", "QHEAD": "大和の3問＋予習の問い", "QNOTE": "書いてくれたひとことは、今夜の第2回の材料にします。", "HELLO": "おはよう！復習を3問と、予習の問いを1ついくよ。", "THX": "答えてくれて、", "BYE": "今夜8時、第2回で会おうね。"}
 QZ = json.loads((Path(__file__).with_name("_quiz_g2.json")).read_text(encoding="utf-8")) if Path(__file__).with_name("_quiz_g2.json").exists() else {}
 TPL = Path(__file__).with_name("_template_g2.html").read_text(encoding="utf-8")
 for i, t in enumerate(TITLES, 1):
